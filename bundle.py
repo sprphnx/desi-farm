@@ -15,7 +15,7 @@ html = html.replace('<script src="../../farm-audio.js"></script>', '<script>'+Pa
 css = Path('game.css').read_text()
 js = Path('game.js').read_text()
 js = js.replace("new Audio('sounds/'+name+'.mp3')", "new Audio((" + str({
-    key:embed(f'sounds/{key}.mp3') for key in 'theme courtyard hen catch crack tap record'.split()
+    key:embed(f'sounds/{key}.mp3') for key in 'theme courtyard hen goldLay goldCatch catch crack tap record'.split()
 }) + ")[name])")
 html = html.replace('<link rel="stylesheet" href="game.css">', '<style>'+css+'</style>')
 html = html.replace('<script src="game.js"></script>', '<script>'+js+'</script>')

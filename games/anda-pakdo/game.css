@@ -36,7 +36,7 @@ main{width:min(100vw,75dvh);height:min(100dvh,210vw);aspect-ratio:auto}
 article{font-size:4.6cqw;padding:1em}
 }
 [data-page=result] #overlay{background:url(concepts/landscape.png) 99.5% 99.4%/202.5% 203.5%}
-[data-page=result] #panel{position:absolute;right:4%;width:48%;top:16%;height:72%;font-size:4.6cqh;padding:.7em .4em;display:flex;flex-direction:column;align-items:center;justify-content:center}
+[data-page=result] #panel{position:absolute;right:4%;width:48%;top:16%;height:72%;font-size:4cqh;padding:.7em .4em;display:flex;flex-direction:column;align-items:center;justify-content:center}
 [data-page=result] #content small{margin:0 0 .4em}
 [data-page=result] h1{font-size:1.62em}
 [data-page=result] #panel button{margin-top:.6em}
@@ -64,5 +64,12 @@ article{font-size:4.6cqw;padding:1em}
 [data-page=result] #tools,[data-page=help] #tools,[data-page=quit] #tools{top:1%;font-size:min(4.5cqw,4.5cqh)}
 
 @media(max-aspect-ratio:1/1){
-[data-page=help] #panel::after{content:"Golden egg  +5";position:absolute;left:50%;top:3%;transform:translateX(-50%);white-space:nowrap;color:#ffe440;background:#073d35;border:2px solid #ffbd39;border-radius:2em;padding:.25em 1em}
+[data-page=help] #panel::after{content:"After 5 catches, 1 in 20 is golden (+5)";font-size:3.6cqw;position:absolute;left:50%;top:3%;transform:translateX(-50%);white-space:nowrap;color:#ffe440;background:#073d35;border:2px solid #ffbd39;border-radius:2em;padding:.25em 1em}
 }
+
+.totals{color:#fff6d5;background:#073d35;border-radius:2em;padding:.15em 1em}
+.counts{display:grid;grid-template-columns:1fr auto;gap:.1em 1.6em;text-align:left;margin:.4em 0;font-size:.9em}
+.counts span::before{content:"";display:inline-block;width:.65em;height:.85em;border-radius:55% 55% 45% 45%;border:1px solid #875421;margin-right:.4em;background:linear-gradient(135deg,white,#ffeac1)}
+.counts span:nth-of-type(2)::before{background:linear-gradient(135deg,#fff99c,#ffb800,#d95b00)}
+[data-page=result] #content small{margin:0}
+[data-page=help] #content p{font-size:.92em}

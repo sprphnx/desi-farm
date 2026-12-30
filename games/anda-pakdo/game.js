@@ -6,9 +6,9 @@ sprites.src='art/sprites.png';
 function read(key){try{return localStorage.getItem('anda.'+key)}catch{return null}}
 function save(key,value){try{localStorage.setItem('anda.'+key,value)}catch{}}
 let best=Number(read('best'))||0, score=0, record=false;
-let catches=0, goldSlot=0, golden=false;
+let catches=0, goldCaught=0, goldSlot=-1, golden=false;
 const sounds={};
-for(const [name,volume] of Object.entries({theme:.32,courtyard:.36,hen:1,catch:.86,crack:.8,tap:.7,record:.55})){
+for(const [name,volume] of Object.entries({theme:.32,courtyard:.36,hen:1,goldLay:1,goldCatch:.42,catch:.86,crack:.8,tap:.7,record:.55})){
   const a=new Audio('sounds/'+name+'.mp3');
   a.loop=['theme','courtyard'].includes(name);
   a.volume=volume;
@@ -51,7 +51,7 @@ function dialog(name,title,body,yes,action,no,back){
 function home(){phase='idle';display('home')}
 function help(){
   play('tap');
-  dialog('help','How to Play','<p>① Tap the hen that lays the egg.</p><p>② Wrong tap? Switch before it falls!</p><p>③ Regular +1 · Golden +5<br>One crack ends the run.</p><small>Top hens　 Q ・ E　　Bottom hens　 A ・ D<br>Esc to pause　 M for sound</small>','Play',start,'Home',home)
+  dialog('help','How to Play','<p>① Tap the hen that lays the egg.</p><p>② Wrong tap? Switch before it falls!</p><p>③ Regular +1 · Golden +5<br>After 5 catches, one in every 20 is golden.<br>One crack ends the run.</p><small>Top hens　 Q ・ E　　Bottom hens　 A ・ D<br>Esc to pause　 M for sound</small>','Play',start,'Home',home)
 }
 function resume(){started+=performance.now()-frozen;display('play')}
 function paused(){
@@ -78,15 +78,17 @@ function nextEgg(now){
   lane=Math.floor(Math.random()*4);
   choice=-1;
   // Draw one bonus position per block, independently of the hen.
-  if(catches%10===0)goldSlot=Math.floor(Math.random()*10);
-  golden=catches%10===goldSlot;
+  const slot=(catches-5)%20;
+  if(slot===0)goldSlot=Math.floor(Math.random()*20);
+  golden=catches>=5 && slot===goldSlot;
   duration=travel(catches);
   setPhase('warning',now);
-  play('hen',[1.1,.93,.82,1.2][lane]);
+  if(golden)play('goldLay');
+  else play('hen',[1.1,.93,.82,1.2][lane]);
 }
 function start(){
   sounds.record.pause();
-  score=0;catches=0;golden=false;record=false;choice=lane=-1;
+  score=0;catches=0;goldCaught=0;goldSlot=-1;golden=false;record=false;choice=lane=-1;
   setPhase('ready',performance.now());
   display('play');
 }
@@ -96,7 +98,10 @@ function advance(now){
   else if(phase==='warning'&&elapsed>=400)setPhase('roll',started+400);
   else if(phase==='roll'&&elapsed>=duration){
     if(choice===lane){
-      catches++; score+=golden?5:1; play('catch',golden?1.55:1);
+      catches++;
+      if(golden)goldCaught++;
+      score=catches+4*goldCaught;
+      play(golden?'goldCatch':'catch');
       if(score>best){record=true;best=score;save('best',best)}
       $('points').firstElementChild.textContent=score;
       $('best').textContent=best;
@@ -106,7 +111,12 @@ function advance(now){
   else if(phase==='fall'&&elapsed>=310){
     setPhase('broken',now);play('crack');
   }else if(phase==='broken'&&elapsed>=750){
-    dialog('result','Anda toot gaya!',(record?'<small>Wah! New record!</small>':'')+'Score '+score+'　 Best '+best,'Play Again',start,'Home',home);
+    const summary=`
+      <div class="totals">Score ${score} · Best ${best}</div>
+      <div class="counts"><span>Regular eggs</span><b>${catches-goldCaught}</b>
+      <span>Golden eggs</span><b>${goldCaught}</b></div>
+      ${record?'<small>Wah! New record!</small>':''}`;
+    dialog('result','Anda toot gaya!',summary,'Play Again',start,'Home',home);
     if(record)play('record');
   }
 }
