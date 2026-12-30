@@ -4,7 +4,7 @@ Start at [index.html](index.html) or run `python3 -m http.server 8000` and visit
 
 ![DESI Farm homepage](homepage-preview.png)
 
-Tap a hen or its quadrant after the cluck. You can change your mind until the egg reaches the end of its ramp. Make a fresh selection for every egg. The first five eggs are regular. Each subsequent group of 20 contains one randomly placed golden egg worth 5 points. Regular eggs earn 1 point. Speed depends on eggs caught. A cracked egg of either kind ends the run.
+Tap a hen or its quadrant after the cluck. You can change your mind until the egg reaches the end of its ramp. The basket stays where you put it. After 20 catches, follow the teal ring and switch after each catch. Up to two eggs roll at once from 20 catches, three from 60 and four from 100. The first five eggs are regular. Each subsequent group of 20 contains one randomly placed golden egg worth 5 points. Regular eggs earn 1 point. Speed depends on eggs caught. A cracked egg of either kind ends the run.
 
 | Action | Keys |
 | --- | --- |

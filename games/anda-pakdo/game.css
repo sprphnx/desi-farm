@@ -64,7 +64,7 @@ article{font-size:4.6cqw;padding:1em}
 [data-page=result] #tools,[data-page=help] #tools,[data-page=quit] #tools{top:1%;font-size:min(4.5cqw,4.5cqh)}
 
 @media(max-aspect-ratio:1/1){
-[data-page=help] #panel::after{content:"After 5 catches, 1 in 20 is golden (+5)";font-size:3.6cqw;position:absolute;left:50%;top:3%;transform:translateX(-50%);white-space:nowrap;color:#ffe440;background:#073d35;border:2px solid #ffbd39;border-radius:2em;padding:.25em 1em}
+[data-page=help] #panel::after{content:"After 20 catches, follow the teal ring";font-size:3.6cqw;position:absolute;left:50%;top:3%;transform:translateX(-50%);white-space:nowrap;color:#ffe440;background:#073d35;border:2px solid #ffbd39;border-radius:2em;padding:.25em 1em}
 }
 
 .totals{color:#fff6d5;background:#073d35;border-radius:2em;padding:.15em 1em}
@@ -73,3 +73,6 @@ article{font-size:4.6cqw;padding:1em}
 .counts span:nth-of-type(2)::before{background:linear-gradient(135deg,#fff99c,#ffb800,#d95b00)}
 [data-page=result] #content small{margin:0}
 [data-page=help] #content p{font-size:.92em}
+@media(max-aspect-ratio:1/1){
+[data-page=help] #panel::before{content:"After 5 catches, 1 in 20 is golden (+5)";position:absolute;bottom:2%;left:50%;transform:translateX(-50%);white-space:nowrap;color:#ffe440;background:#073d35;font-size:3.6cqw;border-radius:2em;padding:.25em 1em}
+}
