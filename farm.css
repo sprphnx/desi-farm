@@ -38,3 +38,7 @@ header{padding:19px 3vw}
 main{min-height:350px;padding-top:44px}
 h1{width:61vh}
 }
+.score{margin-left:auto}
+#sound{margin:0 0 0 .6em;padding:0;width:2.45em;height:2.45em;min-width:44px;min-height:44px;font-size:clamp(18px,1.65vw,32px);border-radius:32%}
+#sound svg{width:62%}
+@media(max-width:360px){.score{padding:.4em .55em;gap:.25em}#sound{margin-left:6px}header{padding-inline:3vw}}

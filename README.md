@@ -24,6 +24,6 @@ Open games/anda-pakdo/index.html to run the game from source. Keep art, concepts
 
 Open the root index.html for the landing page. To share the best score between pages, run `python3 -m http.server 8000` here and visit http://localhost:8000/. Browsers may isolate storage for separate local files.
 
-For GitHub Pages, publish the root of the main branch. Keep index.html, farm.css, farm.png, sprout.svg and games/ together. No other files are required. After changing the site, refresh the archive with `zip -r DESI-Farm-Pages.zip index.html farm.css farm.png sprout.svg games`.
+For GitHub Pages, publish the root of the main branch. Keep index.html, farm.css, farm-audio.js, farm.png, sprout.svg and games/ together. No other files are required. After changing the site, refresh the archive with `zip -r DESI-Farm-Pages.zip index.html farm.css farm-audio.js farm.png sprout.svg games`.
 
 The game source lives in games/anda-pakdo/. Its direct index.html URL opens the title screen. The homepage uses #play to start immediately.

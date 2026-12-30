@@ -60,3 +60,5 @@ article{font-size:4.6cqw;padding:1em}
 .farm-link{top:auto;bottom:2%}
 [data-page=help] .farm-link{display:none}
 }
+#tools{z-index:2}
+[data-page=result] #tools,[data-page=help] #tools,[data-page=quit] #tools{top:1%;font-size:min(4.5cqw,4.5cqh)}

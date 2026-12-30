@@ -11,6 +11,7 @@ def embed(name):
 
 html = Path('index.html').read_text()
 html = html.replace('<link rel="icon" href="../../sprout.svg">', "")
+html = html.replace('<script src="../../farm-audio.js"></script>', '<script>'+Path('../../farm-audio.js').read_text()+'</script>')
 css = Path('game.css').read_text()
 js = Path('game.js').read_text()
 js = js.replace("new Audio('sounds/'+name+'.mp3')", "new Audio((" + str({

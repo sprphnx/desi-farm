@@ -5,7 +5,7 @@ const sprites=new Image();
 sprites.src='art/sprites.png';
 function read(key){try{return localStorage.getItem('anda.'+key)}catch{return null}}
 function save(key,value){try{localStorage.setItem('anda.'+key,value)}catch{}}
-let muted=read('mute')==='true', best=Number(read('best'))||0, score=0, record=false;
+let best=Number(read('best'))||0, score=0, record=false;
 const sounds={};
 for(const [name,volume] of Object.entries({theme:.32,courtyard:.36,hen:1,catch:.86,crack:.8,tap:.7,record:.55})){
   const a=new Audio('sounds/'+name+'.mp3');
@@ -14,7 +14,7 @@ for(const [name,volume] of Object.entries({theme:.32,courtyard:.36,hen:1,catch:.
   sounds[name]=a;
 }
 function play(name,rate=1){
-  if(muted||document.hidden)return;
+  if(background.muted||document.hidden)return;
   const a=sounds[name];
   if(!a.loop)a.currentTime=0;
   a.playbackRate=rate;
@@ -22,19 +22,10 @@ function play(name,rate=1){
   a.play().catch(()=>{});
 }
 let page='home', phase='idle', started=0, frozen=0, lane=-1, choice=-1, duration=0;
-function audioState(){
-  for(const [name,a] of Object.entries(sounds)){
-    if(muted||document.hidden||['pause','quit'].includes(page))a.pause();
-    else if(a.loop){
-      if(page==='result'||phase==='broken')a.pause();
-      else if(a.paused)play(name);
-    }
-  }
-  $('sound').innerHTML='<svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z"/><path stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none" d="'+(muted?'M16 9l6 6m0-6l-6 6':'M15 8q4 4 0 8M18 5q7 7 0 14')+'"/></svg>';
-  $('sound').ariaPressed=String(!muted);
+const background=farmAudio($('sound'),{theme:sounds.theme,courtyard:sounds.courtyard},stopEffects);
+function stopEffects(){
+  for(const a of Object.values(sounds))if(!a.loop)a.pause();
 }
-function toggle(){muted=!muted;save('mute',muted);audioState();play('tap')}
-$('sound').onclick=toggle;
 function display(next){
   page=game.dataset.page=next;
   $('home').hidden=page!=='home';
@@ -44,7 +35,7 @@ function display(next){
   $('points').firstElementChild.textContent=score;
   $('overlay').hidden=['home','play'].includes(page);
   if(page==='home'){ctx.clearRect(0,0,canvas.width,canvas.height);sounds.record.pause()}
-  audioState();
+  if(['pause','quit'].includes(page))stopEffects();
 }
 function dialog(name,title,body,yes,action,no,back){
   display(name);
@@ -72,7 +63,7 @@ function pause(){
 $('pause').onclick=pause;
 document.querySelector('.play').onclick=()=>{play('tap');start()};
 document.querySelector('.help').onclick=help;
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();audioState()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 const pace=[[0,2500],[10,2000],[20,1600],[35,1300],[50,1000],[75,850],[100,700]];
 function travel(n){
   for(let i=1;i<pace.length;i++){
@@ -109,7 +100,7 @@ function advance(now){
     }else setPhase('fall',now);
   }else if(phase==='caught'&&elapsed>=380)nextEgg(now);
   else if(phase==='fall'&&elapsed>=310){
-    setPhase('broken',now);audioState();play('crack');
+    setPhase('broken',now);play('crack');
   }else if(phase==='broken'&&elapsed>=750){
     dialog('result','Anda toot gaya!',(record?'<small>Wah! New record!</small>':'')+'Score '+score+'　 Best '+best,'Play Again',start,'Home',home);
     if(record)play('record');
@@ -129,7 +120,7 @@ document.addEventListener('keydown',e=>{
   if(e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
   const k=e.key.toLowerCase(),i=['q','e','a','d'].indexOf(k);
   if(i>=0)select(i);
-  if(k==='m')toggle();
+
   if(k==='escape'){
     if(page==='play')pause();
     else if(page==='pause'||page==='quit')resume();
@@ -142,7 +133,7 @@ document.addEventListener('keydown',e=>{
   }
 });
 $('best').textContent=best;
-audioState();
+
 
 // All coordinates use a 900-unit high playfield. Resizing never changes the clock.
 let W=1600;
@@ -262,5 +253,5 @@ if(location.hash==='#play'){
     if(document.hidden)document.addEventListener('visibilitychange',start,{once:true});
     else start();
   });
-  for(const event of ['pointerdown','keydown'])document.addEventListener(event,audioState,{once:true});
+
 }
