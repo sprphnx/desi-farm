@@ -1,0 +1,29 @@
+# DESI Farm · Anda Pakdo!
+
+Start at [index.html](index.html) or run `python3 -m http.server 8000` and visit http://localhost:8000/. For offline play, run `python3 bundle.py` and open the generated Anda-Pakdo.html.
+
+![DESI Farm homepage](homepage-preview.png)
+
+Tap a hen or its quadrant after the cluck. You can change your mind until the egg reaches the end of its ramp. Make a fresh selection for every egg. A cracked egg ends the run.
+
+| Action | Keys |
+| --- | --- |
+| Top left / top right | Q / E |
+| Bottom left / bottom right | A / D |
+| Start / retry | Space |
+| Pause / resume | Escape |
+| Toggle audio | M |
+
+Best scores and sound settings are local to the browser and may reset if you move the file or use private browsing.
+
+## Development
+
+Open games/anda-pakdo/index.html to run the game from source. Keep art, concepts and sounds beside it. The game uses plain browser JavaScript, HTML Canvas and CSS. Edit game.js for timing, controls and animation, and game.css for layout. Run `python3 bundle.py` from this folder to rebuild the standalone file. No dependencies are needed.
+
+## DESI Farm homepage
+
+Open the root index.html for the landing page. To share the best score between pages, run `python3 -m http.server 8000` here and visit http://localhost:8000/. Browsers may isolate storage for separate local files.
+
+For GitHub Pages, publish the root of the main branch. Keep index.html, farm.css, farm.png, sprout.svg and games/ together. No other files are required. After changing the site, refresh the archive with `zip -r DESI-Farm-Pages.zip index.html farm.css farm.png sprout.svg games`.
+
+The game source lives in games/anda-pakdo/. Its direct index.html URL opens the title screen. The homepage uses #play to start immediately.

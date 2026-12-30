@@ -1,0 +1,266 @@
+'use strict';
+const $=id=>document.getElementById(id);
+const game=$('game'), canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
+const sprites=new Image();
+sprites.src='art/sprites.png';
+function read(key){try{return localStorage.getItem('anda.'+key)}catch{return null}}
+function save(key,value){try{localStorage.setItem('anda.'+key,value)}catch{}}
+let muted=read('mute')==='true', best=Number(read('best'))||0, score=0, record=false;
+const sounds={};
+for(const [name,volume] of Object.entries({theme:.32,courtyard:.36,hen:1,catch:.86,crack:.8,tap:.7,record:.55})){
+  const a=new Audio('sounds/'+name+'.mp3');
+  a.loop=['theme','courtyard'].includes(name);
+  a.volume=volume;
+  sounds[name]=a;
+}
+function play(name,rate=1){
+  if(muted||document.hidden)return;
+  const a=sounds[name];
+  if(!a.loop)a.currentTime=0;
+  a.playbackRate=rate;
+  a.preservesPitch=false;
+  a.play().catch(()=>{});
+}
+let page='home', phase='idle', started=0, frozen=0, lane=-1, choice=-1, duration=0;
+function audioState(){
+  for(const [name,a] of Object.entries(sounds)){
+    if(muted||document.hidden||['pause','quit'].includes(page))a.pause();
+    else if(a.loop){
+      if(page==='result'||phase==='broken')a.pause();
+      else if(a.paused)play(name);
+    }
+  }
+  $('sound').innerHTML='<svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z"/><path stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none" d="'+(muted?'M16 9l6 6m0-6l-6 6':'M15 8q4 4 0 8M18 5q7 7 0 14')+'"/></svg>';
+  $('sound').ariaPressed=String(!muted);
+}
+function toggle(){muted=!muted;save('mute',muted);audioState();play('tap')}
+$('sound').onclick=toggle;
+function display(next){
+  page=game.dataset.page=next;
+  $('home').hidden=page!=='home';
+  $('targets').hidden=$('pause').hidden=page!=='play';
+  $('points').hidden=page==='home';
+  $('best').textContent=best;
+  $('points').firstElementChild.textContent=score;
+  $('overlay').hidden=['home','play'].includes(page);
+  if(page==='home'){ctx.clearRect(0,0,canvas.width,canvas.height);sounds.record.pause()}
+  audioState();
+}
+function dialog(name,title,body,yes,action,no,back){
+  display(name);
+  $('heading').textContent=title;
+  $('content').innerHTML=body;
+  for(const [id,label,fn] of [['primary',yes,action],['secondary',no,back]]){
+    $(id).hidden=!label;
+    $(id).textContent=label||'';
+    $(id).onclick=()=>{play('tap');fn()};
+  }
+}
+function home(){phase='idle';display('home')}
+function help(){
+  play('tap');
+  dialog('help','How to Play','<p>① Tap the hen that lays the egg.</p><p>② Wrong tap? Switch before it falls!</p><p>③ Catch for +1. One crack ends the run.</p><small>Top hens　 Q ・ E　　Bottom hens　 A ・ D<br>Esc to pause　 M for sound</small>','Play',start,'Home',home)
+}
+function resume(){started+=performance.now()-frozen;display('play')}
+function paused(){
+  dialog('pause','Paused','','Resume',resume,'Home',()=>dialog('quit','End this run?','Your best score will stay saved.','Keep playing',resume,'End run',home))
+}
+function pause(){
+  if(page!=='play')return;
+  frozen=performance.now();paused();
+}
+$('pause').onclick=pause;
+document.querySelector('.play').onclick=()=>{play('tap');start()};
+document.querySelector('.help').onclick=help;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();audioState()});
+const pace=[[0,2500],[10,2000],[20,1600],[35,1300],[50,1000],[75,850],[100,700]];
+function travel(n){
+  for(let i=1;i<pace.length;i++){
+    const [a,x]=pace[i-1],[b,y]=pace[i];
+    if(n<=b)return x+(y-x)*(n-a)/(b-a);
+  }
+  return 700;
+}
+function setPhase(name,now){phase=name;started=now}
+function nextEgg(now){
+  lane=Math.floor(Math.random()*4);
+  choice=-1;
+  duration=travel(score);
+  setPhase('warning',now);
+  play('hen',[1.1,.93,.82,1.2][lane]);
+}
+function start(){
+  sounds.record.pause();
+  score=0;record=false;choice=lane=-1;
+  setPhase('ready',performance.now());
+  display('play');
+}
+function advance(now){
+  const elapsed=now-started;
+  if(phase==='ready'&&elapsed>=1150)nextEgg(now);
+  else if(phase==='warning'&&elapsed>=400)setPhase('roll',started+400);
+  else if(phase==='roll'&&elapsed>=duration){
+    if(choice===lane){
+      score++; play('catch');
+      if(score>best){record=true;best=score;save('best',best)}
+      $('points').firstElementChild.textContent=score;
+      $('best').textContent=best;
+      setPhase('caught',now);
+    }else setPhase('fall',now);
+  }else if(phase==='caught'&&elapsed>=380)nextEgg(now);
+  else if(phase==='fall'&&elapsed>=310){
+    setPhase('broken',now);audioState();play('crack');
+  }else if(phase==='broken'&&elapsed>=750){
+    dialog('result','Anda toot gaya!',(record?'<small>Wah! New record!</small>':'')+'Score '+score+'　 Best '+best,'Play Again',start,'Home',home);
+    if(record)play('record');
+  }
+}
+function select(i){
+  if(page!=='play'||!['warning','roll'].includes(phase))return;
+  const now=performance.now();
+  if(now-started>=duration+(phase==='warning'?400:0))return;
+  choice=i;
+}
+document.querySelectorAll('#targets button').forEach((button,i)=>{
+  button.onpointerdown=e=>{if(e.button===0)select(i)};
+  button.onclick=e=>{if(!e.detail)select(i)};
+});
+document.addEventListener('keydown',e=>{
+  if(e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key.toLowerCase(),i=['q','e','a','d'].indexOf(k);
+  if(i>=0)select(i);
+  if(k==='m')toggle();
+  if(k==='escape'){
+    if(page==='play')pause();
+    else if(page==='pause'||page==='quit')resume();
+    else if(page==='help')home();
+  }
+  if(k===' '){
+    e.preventDefault();
+    if(['home','result','help'].includes(page))start();
+    else if(page==='pause')resume();
+  }
+});
+$('best').textContent=best;
+audioState();
+
+// All coordinates use a 900-unit high playfield. Resizing never changes the clock.
+let W=1600;
+new ResizeObserver(()=>{
+  const d=Math.min(devicePixelRatio,2);
+  canvas.width=Math.round(game.clientWidth*d);
+  canvas.height=Math.round(game.clientHeight*d);
+  W=900*canvas.width/canvas.height;
+  ctx.setTransform(canvas.height/900,0,0,canvas.height/900,0,0);
+  if(page!=='home')draw(page==='play'?performance.now():frozen);
+}).observe(game);
+function oval(x,y,w,h,color){
+  ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+}
+function wood(x,y,end,bottom,thickness){
+  ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(bottom-y,end-x));
+  const length=Math.hypot(end-x,bottom-y);
+  const fill=ctx.createLinearGradient(0,0,0,thickness);
+  ['#fff0a1','#f7b65a','#c56a29','#793209'].forEach((v,i)=>fill.addColorStop(i/3,v));
+  ctx.fillStyle=fill;ctx.strokeStyle='#522409';ctx.lineWidth=4;
+  ctx.beginPath();ctx.roundRect(0,0,length,thickness,4);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#682e1155';
+  for(let j=0;j<3;j++)oval(length*(.25+j*.24),thickness*(.3+j*.18),length*.176,1.5,'#82300988');
+  for(const u of [10,length-10])oval(u,thickness/2,3,3,'#653315');
+  ctx.restore();
+}
+function label(text,x,y,size,color='#fff8cd'){
+  ctx.save();ctx.textAlign='center';ctx.font='900 '+size+'px system-ui';ctx.lineJoin='round';
+  ctx.lineWidth=size*.18;ctx.strokeStyle='#123832';ctx.strokeText(text,x,y);
+  ctx.fillStyle=color;ctx.fillText(text,x,y);ctx.restore();
+}
+function egg(x,y,r,angle){
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+  const g=ctx.createRadialGradient(-r*.35,-r*.55,0,0,0,r*1.3);
+  g.addColorStop(0,'white');g.addColorStop(.6,'#fff7da');g.addColorStop(1,'#e29a58');
+  oval(0,0,r,r*1.25,g);ctx.lineWidth=3;ctx.strokeStyle='#582d11';ctx.stroke();
+  oval(-r*.36,-r*.6,r*.21,r*.3,'white');ctx.restore();
+}
+function draw(now){
+  const t=Math.max(0,now-started),mobile=W<900;
+  const h=mobile?Math.min(137,W*.20):181, r=mobile?Math.min(29,W*.042):34;
+  const end=W*(mobile?.35:.375),startX=h*.87, center=h*.66;
+  const lanes=[mobile?302:320,mobile?611:608],ends=[mobile?458:450,mobile?706:711];
+  ctx.clearRect(0,0,W,900);
+  const active=['warning','roll'].includes(phase);
+  for(let i=0;i<4;i++){
+    const right=i%2,low=i>>1,y=lanes[low];
+    ctx.save();
+    if(right){ctx.translate(W,0);ctx.scale(-1,1)}
+    if(!low)wood(center+14,y,center+14,806,30);
+    wood(startX,y,end,ends[low],mobile?19:34);
+    wood(h*.05,y,h*1.18,y,mobile?18:35);
+    const laying=i===lane&&phase==='warning', selected=i===choice;
+    if(selected){
+      ctx.shadowColor='#fff326';ctx.shadowBlur=22;
+      oval(center,y-h*.45,h*.57,h*.55,'#ffdc48cc');
+    }
+    const bounce=laying?Math.abs(Math.sin(t/90))*h*.14:Math.sin(now/320+i)*3;
+    if(right){ctx.translate(center*2,0);ctx.scale(-1,1)}
+    ctx.drawImage(sprites,right?576:54,low?1068:600,390,390,center-h*.5,y-h-bounce,h,h);
+    ctx.shadowBlur=0;
+    if(laying)label('!',center,y-h*1.14,h*.38,'#ffdf18');
+    if(!mobile)label(['Q','E','A','D'][i],center,y+29,28,selected?'#ffed43':'white');
+    if(selected)label('✓',center,y-h*1.07,h*.3,'#9fff57');
+    ctx.restore();
+  }
+  const upper=choice>=0&&choice<2,flip=choice>=0&&choice%2===0;
+  const scale=mobile?Math.min(.87,W*.00130): .91;
+  const bx=choice<0?W/2+86*scale:W-end+(mobile?-15:-34);
+  const by=choice<0?790:ends[upper?0:1]+(mobile?32:42);
+  const fy=by+(upper?434:130)*scale;
+  ctx.save();
+  if(flip){ctx.translate(W,0);ctx.scale(-1,1)}
+  oval(bx-150*scale,fy,164*scale,17*scale,'#64340b55');
+  ctx.drawImage(sprites,upper?0:512,0,512,558,bx-(upper?370:376)*scale,fy-539*scale,512*scale,558*scale);
+  ctx.restore();
+  const low=lane>>1,sign=lane%2?-1:1,edge=sign===1?end:W-end;
+  if(phase==='ready')label('Tap the hen that lays the egg!',W/2,147,mobile?W*.056:46);
+  if(phase==='roll'){
+    const p=Math.min(t/duration,1),u=p*(.65+.35*p);
+    const x=startX+(end-startX)*u;
+    egg(sign===1?x:W-x,lanes[low]+(ends[low]-lanes[low])*u-r*1.2,r,sign*p*10);
+  }
+  if(phase==='caught'){
+    if(t<125)egg(edge+sign*t*.22,ends[low]-r+t*.42,r*(1-t/140),t*.03);
+    label('+1',edge,ends[low]-35-t*.22,r*2,'#ffed53');
+  }
+  const drop=edge+sign*r*1.2;
+  if(phase==='fall'){
+    const p=Math.min(t/310,1);
+    egg(edge+sign*r*1.2*p,ends[low]-r+(854-ends[low])*p*p,r,p*5);
+  }
+  if(phase==='broken'){
+    oval(drop,854,r*2,r*.48,'#fff9df');oval(drop,848,r*.81,r*.46,'#ffad00');
+    for(let j=0;j<8;j++){
+      const p=Math.min(1,t/330);
+      oval(drop+Math.cos(j*4)*r*p*2.4,847-r*Math.sin(p*Math.PI)*(1+j%3),r*.24,r*.19,'#fffbe3');
+    }
+  }
+}
+function frame(now){
+  if(page==='play'){advance(now);draw(now)}
+  requestAnimationFrame(frame);
+}
+sprites.decode().then(()=>requestAnimationFrame(frame));
+
+// The farm's Play Now link bypasses the standalone title screen.
+if(location.hash==='#play'){
+  const farm=document.createElement('a');
+  farm.href='../../index.html';
+  farm.textContent='‹ DESI Farm';
+  farm.className='farm-link';
+  game.append(farm);
+  Promise.all([sprites.decode(), ...['art/farm.png'].map(src=>{
+    const image=new Image(); image.src=src; return image.decode();
+  })]).then(()=>{
+    if(document.hidden)document.addEventListener('visibilitychange',start,{once:true});
+    else start();
+  });
+  for(const event of ['pointerdown','keydown'])document.addEventListener(event,audioState,{once:true});
+}

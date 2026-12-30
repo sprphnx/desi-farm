@@ -1,0 +1,6 @@
+.DS_Store
+*.zip
+*.dat
+/sounds/
+/Anda-Pakdo.html
+__pycache__/
