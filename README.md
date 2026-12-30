@@ -4,7 +4,7 @@ Start at [index.html](index.html) or run `python3 -m http.server 8000` and visit
 
 ![DESI Farm homepage](homepage-preview.png)
 
-Tap a hen or its quadrant after the cluck. You can change your mind until the egg reaches the end of its ramp. Make a fresh selection for every egg. A cracked egg ends the run.
+Tap a hen or its quadrant after the cluck. You can change your mind until the egg reaches the end of its ramp. Make a fresh selection for every egg. One randomly placed golden egg in every ten is worth 5 points. Regular eggs earn 1 point. Speed depends on eggs caught. A cracked egg of either kind ends the run.
 
 | Action | Keys |
 | --- | --- |

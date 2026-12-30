@@ -6,6 +6,7 @@ sprites.src='art/sprites.png';
 function read(key){try{return localStorage.getItem('anda.'+key)}catch{return null}}
 function save(key,value){try{localStorage.setItem('anda.'+key,value)}catch{}}
 let best=Number(read('best'))||0, score=0, record=false;
+let catches=0, goldSlot=0, golden=false;
 const sounds={};
 for(const [name,volume] of Object.entries({theme:.32,courtyard:.36,hen:1,catch:.86,crack:.8,tap:.7,record:.55})){
   const a=new Audio('sounds/'+name+'.mp3');
@@ -50,7 +51,7 @@ function dialog(name,title,body,yes,action,no,back){
 function home(){phase='idle';display('home')}
 function help(){
   play('tap');
-  dialog('help','How to Play','<p>① Tap the hen that lays the egg.</p><p>② Wrong tap? Switch before it falls!</p><p>③ Catch for +1. One crack ends the run.</p><small>Top hens　 Q ・ E　　Bottom hens　 A ・ D<br>Esc to pause　 M for sound</small>','Play',start,'Home',home)
+  dialog('help','How to Play','<p>① Tap the hen that lays the egg.</p><p>② Wrong tap? Switch before it falls!</p><p>③ Regular +1 · Golden +5<br>One crack ends the run.</p><small>Top hens　 Q ・ E　　Bottom hens　 A ・ D<br>Esc to pause　 M for sound</small>','Play',start,'Home',home)
 }
 function resume(){started+=performance.now()-frozen;display('play')}
 function paused(){
@@ -76,13 +77,16 @@ function setPhase(name,now){phase=name;started=now}
 function nextEgg(now){
   lane=Math.floor(Math.random()*4);
   choice=-1;
-  duration=travel(score);
+  // Draw one bonus position per block, independently of the hen.
+  if(catches%10===0)goldSlot=Math.floor(Math.random()*10);
+  golden=catches%10===goldSlot;
+  duration=travel(catches);
   setPhase('warning',now);
   play('hen',[1.1,.93,.82,1.2][lane]);
 }
 function start(){
   sounds.record.pause();
-  score=0;record=false;choice=lane=-1;
+  score=0;catches=0;golden=false;record=false;choice=lane=-1;
   setPhase('ready',performance.now());
   display('play');
 }
@@ -92,7 +96,7 @@ function advance(now){
   else if(phase==='warning'&&elapsed>=400)setPhase('roll',started+400);
   else if(phase==='roll'&&elapsed>=duration){
     if(choice===lane){
-      score++; play('catch');
+      catches++; score+=golden?5:1; play('catch',golden?1.55:1);
       if(score>best){record=true;best=score;save('best',best)}
       $('points').firstElementChild.textContent=score;
       $('best').textContent=best;
@@ -165,10 +169,30 @@ function label(text,x,y,size,color='#fff8cd'){
   ctx.lineWidth=size*.18;ctx.strokeStyle='#123832';ctx.strokeText(text,x,y);
   ctx.fillStyle=color;ctx.fillText(text,x,y);ctx.restore();
 }
+function sparkle(x,y,size){
+  ctx.save();ctx.translate(x,y);ctx.beginPath();
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4, radius=i%2?size*.3:size;
+    ctx.lineTo(Math.cos(a)*radius,Math.sin(a)*radius);
+  }
+  ctx.closePath();ctx.strokeStyle='#bd6900';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#fff8a8';ctx.fill();ctx.restore();
+}
 function egg(x,y,r,angle){
+  if(golden){
+    for(let i=0;i<5;i++){
+      const a=angle*.32+i*Math.PI*.4;
+      sparkle(x+Math.cos(a)*r*1.7,y+Math.sin(a)*r*1.7,r*(.32+.14*Math.sin(a*4)));
+    }
+  }
   ctx.save();ctx.translate(x,y);ctx.rotate(angle);
   const g=ctx.createRadialGradient(-r*.35,-r*.55,0,0,0,r*1.3);
+  if(golden){
+    ctx.shadowColor='#fff632';ctx.shadowBlur=18;
+    ['#fffec1','#ffed38','#ffb600','#db6900','#ffda23'].forEach((color,i)=>g.addColorStop(i/4,color));
+  }else{
   g.addColorStop(0,'white');g.addColorStop(.6,'#fff7da');g.addColorStop(1,'#e29a58');
+  }
   oval(0,0,r,r*1.25,g);ctx.lineWidth=3;ctx.strokeStyle='#582d11';ctx.stroke();
   oval(-r*.36,-r*.6,r*.21,r*.3,'white');ctx.restore();
 }
@@ -212,6 +236,7 @@ function draw(now){
   ctx.restore();
   const low=lane>>1,sign=lane%2?-1:1,edge=sign===1?end:W-end;
   if(phase==='ready')label('Tap the hen that lays the egg!',W/2,147,mobile?W*.056:46);
+  if(golden&&active)label('Golden egg  +5',W/2,mobile?132:154,mobile?W*.061:47,'#ffe440');
   if(phase==='roll'){
     const p=Math.min(t/duration,1),u=p*(.65+.35*p);
     const x=startX+(end-startX)*u;
@@ -219,7 +244,11 @@ function draw(now){
   }
   if(phase==='caught'){
     if(t<125)egg(edge+sign*t*.22,ends[low]-r+t*.42,r*(1-t/140),t*.03);
-    label('+1',edge,ends[low]-35-t*.22,r*2,'#ffed53');
+    if(golden)for(let i=0;i<12;i++){
+      const a=i*Math.PI/6, distance=r*(1+t/85);
+      sparkle(edge+Math.cos(a)*distance,ends[low]-t*.16+Math.sin(a)*distance,r*.5*(1-t/380));
+    }
+    label(golden?'+5':'+1',edge,ends[low]-35-t*.22,r*2,'#ffed53');
   }
   const drop=edge+sign*r*1.2;
   if(phase==='fall'){

@@ -62,3 +62,7 @@ article{font-size:4.6cqw;padding:1em}
 }
 #tools{z-index:2}
 [data-page=result] #tools,[data-page=help] #tools,[data-page=quit] #tools{top:1%;font-size:min(4.5cqw,4.5cqh)}
+
+@media(max-aspect-ratio:1/1){
+[data-page=help] #panel::after{content:"Golden egg  +5";position:absolute;left:50%;top:3%;transform:translateX(-50%);white-space:nowrap;color:#ffe440;background:#073d35;border:2px solid #ffbd39;border-radius:2em;padding:.25em 1em}
+}
