@@ -79,3 +79,8 @@ article{font-size:4.6cqw;padding:1em}
 }
 .diagnostics{position:absolute;bottom:1%;left:50%;transform:translateX(-50%);pointer-events:none;white-space:pre;text-align:center;background:#032923e8;color:white;border-radius:.5em;font:600 clamp(10px,2.6cqw,14px)/1.35 monospace;padding:.25em .6em}
 #game:not([data-page=play]) .diagnostics{display:none}
+#skip{position:absolute;left:3%;top:2.5%;background:#053e39;color:#fff4be;border:.12em solid #ffbf44;font-size:4.4cqh;padding:.2em .85em;box-shadow:0 2px 3px #49220c}
+@media(max-aspect-ratio:1/1){
+#skip{left:auto;right:24%;font-size:4.6cqw;padding:.24em .6em}
+#game:has(#skip:not([hidden])) #hud{font-size:4.25cqw}
+}
