@@ -99,7 +99,8 @@ async function renderCard({score,regular,golden},url){
 
 async function openScorecard(run){
   const url='https://sprphnx.github.io/desi-farm/?challenge='+run.score;
-  const message='🐔 Anda Pakdo! · DESI Farm\nMaine '+run.score+' points banaye! 😎\n🥚 '+run.regular+' regular · 🌟 '+run.golden+' golden\nDum hai toh mera score beat karo!\n'+url;
+  const caption='🐔 Anda Pakdo! · DESI Farm\nMaine '+run.score+' points banaye! 😎\n🥚 '+run.regular+' regular · 🌟 '+run.golden+' golden\nDum hai toh mera score beat karo!\n\n👇 Tap here to accept my challenge';
+  const message=caption+'\n'+url;
   const panel=$('sharePanel'),status=$('shareStatus'),preview=$('preview');
   const session=new AbortController();
   let objectURL,file;
@@ -108,9 +109,8 @@ async function openScorecard(run){
   $('manual').hidden=preview.hidden=$('download').hidden=true;
   $('native').hidden=true;
   $('native').onclick=async()=>{
-    const data={text:message};
+    const data=file?{files:[file],text:message}:{text:caption,url};
     try{
-      if(file && navigator.canShare?.({files:[file],text:message}))data.files=[file];
       await navigator.share(data);
     }catch(error){
       if(error.name!=='AbortError')status.textContent='Try WhatsApp or copy the link.';
@@ -143,10 +143,14 @@ async function openScorecard(run){
     preview.src=$('download').href=objectURL;
     preview.hidden=$('download').hidden=false;
     status.textContent='';
-    file=new File([blob],$('download').download,{type:'image/png'});
+    const png=new File([blob],$('download').download,{type:'image/png'});
+    if(navigator.canShare?.({files:[png],text:message}))file=png;
   }catch{
     if(!session.signal.aborted)status.textContent='Card unavailable. Share the link instead.';
   }finally{
-    if(!session.signal.aborted)$('native').hidden=!navigator.share;
+    if(!session.signal.aborted){
+      $('native').textContent=file?'Share scorecard':'Share link…';
+      $('native').hidden=!navigator.share;
+    }
   }
 }
