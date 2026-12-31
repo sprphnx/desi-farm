@@ -2,5 +2,5 @@
 *.zip
 *.dat
 /sounds/
-/Anda-Pakdo.html
+/exports/
 __pycache__/

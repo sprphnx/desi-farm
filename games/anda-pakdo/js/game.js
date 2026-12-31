@@ -2,14 +2,14 @@
 const $=id=>document.getElementById(id);
 const game=$('game'), canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
 const sprites=new Image();
-sprites.src='art/sprites.png';
+sprites.src='assets/sprites/sprites.png';
 function read(key){try{return localStorage.getItem('anda.'+key)}catch{return null}}
 function save(key,value){try{localStorage.setItem('anda.'+key,value)}catch{}}
 let best=Number(read('best'))||0, score=0, record=false;
 let catches=0, goldCaught=0, goldSlot=-1, laid=0;
 const sounds={};
 for(const [name,volume] of Object.entries({theme:.32,courtyard:.36,hen:1,goldLay:1,goldCatch:.42,catch:.86,crack:.8,tap:.7,record:.55})){
-  const a=new Audio('sounds/'+name+'.mp3');
+  const a=new Audio((['theme','courtyard'].includes(name)?'../../assets/sounds/':'assets/sounds/')+name+'.mp3');
   a.loop=['theme','courtyard'].includes(name);
   a.volume=volume;
   sounds[name]=a;
@@ -319,7 +319,7 @@ if(location.hash==='#play'){
   farm.textContent='‹ DESI Farm';
   farm.className='farm-link';
   game.append(farm);
-  Promise.all([sprites.decode(), ...['art/farm.png'].map(src=>{
+  Promise.all([sprites.decode(), ...['assets/images/farm.png'].map(src=>{
     const image=new Image(); image.src=src; return image.decode();
   })]).then(()=>{
     if(document.hidden)document.addEventListener('visibilitychange',start,{once:true});

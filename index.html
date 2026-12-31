@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Play Anda Pakdo! on DESI Farm. Pick the right hen and catch every egg in this village arcade game.">
-<link rel="icon" href="sprout.svg"><title>DESI Farm · Village Arcade</title>
-<link rel="stylesheet" href="farm.css">
+<link rel="icon" href="assets/icons/sprout.svg"><title>DESI Farm · Village Arcade</title>
+<link rel="stylesheet" href="portal/portal.css">
 </head>
 <body>
 <header>
@@ -43,18 +43,6 @@
 <p>Use Q and E for the top hens, A and D for the bottom hens. Press Esc to pause.</p>
 <a class="play" href="games/anda-pakdo/index.html#play">Play Now</a>
 </dialog>
-<script src="farm-audio.js"></script>
-<script>
-farmAudio(document.querySelector('#sound'), {
- theme:new Audio('games/anda-pakdo/sounds/theme.mp3'),
- courtyard:new Audio('games/anda-pakdo/sounds/courtyard.mp3')
-});
-const guide=document.querySelector('dialog');
-document.querySelector('#help').onclick=()=>guide.showModal();
-document.querySelector('#close').onclick=()=>guide.close();
-window.addEventListener('pageshow',()=>{
- guide.close();
- try{document.querySelector('#best').textContent=Number(localStorage.getItem('anda.best'))||0}catch{}
-});
-</script>
+<script src="shared/js/audio.js"></script>
+<script src="portal/portal.js"></script>
 </body></html>

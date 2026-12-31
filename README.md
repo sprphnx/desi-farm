@@ -1,8 +1,8 @@
 # DESI Farm · Anda Pakdo!
 
-Start at [index.html](index.html) or run `python3 -m http.server 8000` and visit http://localhost:8000/. For offline play, run `python3 bundle.py` and open the generated Anda-Pakdo.html.
+Start at [index.html](index.html) or run `python3 -m http.server 8000` and visit http://localhost:8000/. For offline play, run `python3 scripts/build-offline.py` and open the generated exports/Anda-Pakdo.html.
 
-![DESI Farm homepage](homepage-preview.png)
+![DESI Farm homepage](docs/design/screenshots/homepage-preview.png)
 
 Tap a hen or its quadrant after the cluck. You can change your mind until the egg reaches the end of its ramp. The basket stays where you put it. After 20 catches, follow the teal ring and switch after each catch. Up to two eggs roll at once from 20 catches, three from 60 and four from 100. The first five eggs are regular. Each subsequent group of 20 contains one randomly placed golden egg worth 5 points. Regular eggs earn 1 point. Speed depends on eggs caught. A cracked egg of either kind ends the run.
 
@@ -16,14 +16,16 @@ Tap a hen or its quadrant after the cluck. You can change your mind until the eg
 
 Best scores and sound settings are local to the browser and may reset if you move the file or use private browsing.
 
+[Backlog](docs/backlog.md) · [Phase 1 plan](docs/plans/anda-pakdo-phase-1.md) · [QR codes](docs/design/qr-codes/)
+
 ## Development
 
-Open games/anda-pakdo/index.html to run the game from source. Keep art, concepts and sounds beside it. The game uses plain browser JavaScript, HTML Canvas and CSS. Edit game.js for timing, controls and animation, and game.css for layout. Run `python3 bundle.py` from this folder to rebuild the standalone file. No dependencies are needed.
+Open games/anda-pakdo/index.html to run the game from source. Keep the repository layout intact so the game can load shared resources. The game uses plain browser JavaScript, HTML Canvas and CSS. Edit js/game.js for timing, controls and animation, and css/game.css for layout. Run `python3 scripts/build-offline.py` from this folder to rebuild the standalone file. No dependencies are needed.
 
 ## DESI Farm homepage
 
 Open the root index.html for the landing page. To share the best score between pages, run `python3 -m http.server 8000` here and visit http://localhost:8000/. Browsers may isolate storage for separate local files.
 
-For GitHub Pages, publish the root of the main branch. Keep index.html, farm.css, farm-audio.js, farm.png, sprout.svg and games/ together. No other files are required. After changing the site, refresh the archive with `zip -r DESI-Farm-Pages.zip index.html farm.css farm-audio.js farm.png sprout.svg games`.
+For GitHub Pages, publish the root of the main branch. Keep index.html, portal/, shared/, assets/ and games/ together. No other files are required. After changing the site, refresh the archive with `mkdir -p exports && zip -r exports/DESI-Farm-Pages.zip index.html portal shared assets games`.
 
 The game source lives in games/anda-pakdo/. Its direct index.html URL opens the title screen. The homepage uses #play to start immediately.
