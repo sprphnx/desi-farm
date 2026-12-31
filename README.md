@@ -47,3 +47,14 @@ The normal mute setting still applies. Without debug mode the game uses
 Web Audio for short cues and HTML Audio for loops. If sample loading fails,
 or you open the unbundled game from disk, effects fall back to HTML Audio.
 The standalone export embeds all samples.
+
+## Artwork and loading
+
+Runtime artwork uses full-resolution WebP files in `assets/images/` and the game's
+`assets/` tree. PNG masters live under `docs/design/masters/` in matching paths.
+To regenerate a WebP asset, use FFmpeg with `-c:v libwebp -compression_level 6 -quality 91`.
+No converter or build step is needed for GitHub Pages.
+
+The portal loads its scene first and warms the game scene and sprites unless
+data saving is requested. Direct play skips the title artwork. The loading
+message appears after 250 ms and disappears when required artwork is decoded.

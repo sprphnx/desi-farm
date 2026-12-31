@@ -15,3 +15,13 @@ window.addEventListener('pageshow',()=>{
  guide.close();
  try{document.querySelector('#best').textContent=Number(localStorage.getItem('anda.best'))||0}catch{}
 });
+
+// Warm only the two assets required for direct play, after the cover is ready.
+revealFarm([]).then(()=>{
+  if (navigator.connection?.saveData) return;
+  for (const asset of ['images/farm.webp','sprites/sprites.webp']) {
+    const image = new Image();
+    image.fetchPriority = 'low';
+    image.src = 'games/anda-pakdo/assets/'+asset;
+  }
+});

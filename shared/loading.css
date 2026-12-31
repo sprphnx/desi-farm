@@ -1,0 +1,7 @@
+body.loading{background:#96ebfc}
+body.loading > :not(#loading){visibility:hidden}
+body.loading::before,body.loading::after{visibility:hidden}
+#loading{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.65rem;background:#96ebfc;color:#073d35;font:700 17px system-ui;animation:reveal-loader .25s step-end}
+#loading strong{font:900 32px system-ui;background:#07473b;padding:.25em .65em;border-radius:1.2em;color:#ffdf63;transform:rotate(-3deg)}
+#loading a{color:inherit}
+@keyframes reveal-loader{from{opacity:0}to{opacity:1}}

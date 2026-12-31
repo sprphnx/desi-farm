@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const game=$('game'), canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
 const sprites=new Image();
-sprites.src='assets/sprites/sprites.png';
+sprites.src='assets/sprites/sprites.webp';
 function read(key){try{return localStorage.getItem('anda.'+key)}catch{return null}}
 function save(key,value){try{localStorage.setItem('anda.'+key,value)}catch{}}
 let best=Number(read('best'))||0, score=0, record=false;
@@ -149,7 +149,7 @@ document.querySelectorAll('#targets button').forEach((button,i)=>{
   button.onclick=e=>{if(!e.detail)select(i)};
 });
 document.addEventListener('keydown',e=>{
-  if(e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(document.body.classList.contains('loading')||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
   const k=e.key.toLowerCase(),i=['q','e','a','d'].indexOf(k);
   if(i>=0)select(i);
 
@@ -309,20 +309,36 @@ function frame(timestamp){
   if(page==='play'){advance(now);draw(now);meter?.tick(timestamp)}
   requestAnimationFrame(frame);
 }
-sprites.decode().then(()=>requestAnimationFrame(frame));
+const directPlay=location.hash==='#play';
 
 // The farm's Play Now link bypasses the standalone title screen.
-if(location.hash==='#play'){
+if(directPlay){
   const farm=document.createElement('a');
   farm.href='../../index.html'+(options.debug?location.search:'');
   farm.textContent='‹ DESI Farm';
   farm.className='farm-link';
   game.append(farm);
-  Promise.all([sprites.decode(), ...['assets/images/farm.png'].map(src=>{
-    const image=new Image(); image.src=src; return image.decode();
-  })]).then(()=>{
-    if(document.hidden)document.addEventListener('visibilitychange',start,{once:true});
-    else start();
-  });
-
 }
+
+// Keep the title artwork out of direct launches, including first paint.
+const required=[sprites];
+if(!directPlay){
+  $('home').hidden=false;
+  const cover=new Image();
+  cover.src=matchMedia('(max-aspect-ratio:1/1)').matches
+    ? 'assets/images/mobile.webp' : 'assets/images/landscape.webp';
+  cover.addEventListener('load',()=>{
+    // A retry can have a fresh URL while the CSS still points at a failed request.
+    if(cover.src.includes('?retry=')){
+      $('home').style.backgroundImage='url("'+cover.src+'")';
+      matchMedia('(max-aspect-ratio:1/1)').addEventListener('change',()=>{
+        $('home').style.removeProperty('background-image');
+      },{once:true});
+    }
+  });
+  required.push(cover);
+}
+revealFarm(required).then(()=>{
+  if(directPlay)start();
+  requestAnimationFrame(frame);
+});

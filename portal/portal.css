@@ -1,5 +1,7 @@
 *{box-sizing:border-box}
-body{margin:0;background:#96ebfc url(../assets/images/farm.png) center/100% 100% no-repeat;color:#073e36;font:700 18px 'Arial Rounded MT Bold',system-ui,sans-serif;min-height:100svh;position:relative}
+body{margin:0;background:#96ebfc;color:#073e36;font:700 18px 'Arial Rounded MT Bold',system-ui,sans-serif;min-height:100svh;position:relative}
+#scene{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+main{position:relative}
 header{display:flex;align-items:center;justify-content:space-between;padding:3.5vh 4vw;position:absolute;inset:0 0 auto;z-index:1}
 .brand,.score,.play,button{display:flex;align-items:center;justify-content:center;font-weight:1000}
 .brand{font-size:clamp(21px,2.5vw,48px);letter-spacing:-.055em;color:#fff7cf;transform:rotate(-3deg);background:#07473b;padding:.18em .53em;border-radius:40% 30% 35% 26%;box-shadow:0 .09em #072e20}
@@ -26,7 +28,10 @@ dialog p{font-size:16px;color:#743814}
 dialog .play{font-size:24px;width:fit-content;margin:1em auto .3em}
 #close{position:absolute;top:12px;right:12px;margin:0;width:34px;height:34px;padding:0;font-size:24px}
 @media(max-aspect-ratio:6/5){
-body{background:linear-gradient(#65ddfb 0%,#a1efff 38%,transparent 51%),url(../assets/images/farm.png) 96% bottom/auto 62% no-repeat,#99edff}
+body{background:#99edff}
+#scene{top:auto;height:62%;object-fit:cover;object-position:96% bottom}
+body::after{content:"";position:absolute;inset:0;background:linear-gradient(#65ddfb 0%,#a1efff 38%,transparent 51%);pointer-events:none}
+main{z-index:1}
 header{padding:26px 5vw}
 main{width:100%;justify-content:flex-start;min-height:690px;padding:clamp(80px,10svh,130px) 0 0}
 h1{width:min(77vw,45svh)}
