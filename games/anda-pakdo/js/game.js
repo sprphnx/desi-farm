@@ -54,7 +54,7 @@ function dialog(name,title,body,yes,action,no,back){
 function home(){phase='idle';display('home')}
 function help(){
   play('tap');
-  dialog('help','How to Play','<p>① Tap the hen that lays the egg.</p><p>② After 20 catches, follow the teal ring.<br>Switch only after the catch!</p><p>③ Regular +1 · Golden +5<br>After 5 catches, one in every 20 is golden.<br>One crack ends the run.</p><small>Top hens　 Q ・ E　　Bottom hens　 A ・ D<br>Esc to pause　 M for sound</small>','Play',start,'Home',home)
+  dialog('help','How to Play','<p>① Tap the hen that lays the egg.</p><p>② After 20 catches, follow the teal ring.<br>Switch only after the catch!</p><p>③ Regular +1 · Golden +5<br>After 5 catches, one in every 20 is golden.<br>One crack ends the run.</p><small>Top hens　 Q ・ P　　Bottom hens　 A ・ L<br>Esc to pause　 M for sound</small>','Play',start,'Home',home)
 }
 function resume(){pausedTime+=clock()-frozen;display('play')}
 function paused(){
@@ -196,7 +196,7 @@ document.querySelectorAll('#targets button').forEach((button,i)=>{
 });
 document.addEventListener('keydown',e=>{
   if(document.body.classList.contains('loading')||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
-  const k=e.key.toLowerCase(),i=['q','e','a','d'].indexOf(k);
+  const k=e.key.toLowerCase(),i=['q','p','a','l'].indexOf(k);
   if(i>=0)select(i);
 
   if(k==='escape'){
@@ -301,7 +301,7 @@ function draw(now){
     ctx.drawImage(sprites,right?576:54,low?1068:600,390,390,center-h*.5,y-h-bounce,h,h);
     ctx.shadowBlur=0;
     if(laying)label('!',center,y-h*1.14,h*.38,'#ffdf18');
-    if(!mobile)label(['Q','E','A','D'][i],center,y+29,28,selected?'#ffed43':'white');
+    if(!mobile)label(['Q','P','A','L'][i],center,y+29,28,selected?'#ffed43':'white');
     if(selected&&!laying)label('✓',center,y-h*1.07,h*.3,'#9fff57');
     ctx.restore();
   }

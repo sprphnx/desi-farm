@@ -8,8 +8,8 @@ Tap a hen or its quadrant after the cluck. You can change your mind until the eg
 
 | Action | Keys |
 | --- | --- |
-| Top left / top right | Q / E |
-| Bottom left / bottom right | A / D |
+| Top left / top right | Q / P |
+| Bottom left / bottom right | A / L |
 | Start / retry | Space |
 | Pause / resume | Escape |
 | Toggle audio | M |
