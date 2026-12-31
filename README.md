@@ -26,6 +26,24 @@ Open games/anda-pakdo/index.html to run the game from source. Keep the repositor
 
 Open the root index.html for the landing page. To share the best score between pages, run `python3 -m http.server 8000` here and visit http://localhost:8000/. Browsers may isolate storage for separate local files.
 
-For GitHub Pages, publish the root of the main branch. Keep index.html, portal/, shared/, assets/ and games/ together. No other files are required. After changing the site, refresh the archive with `mkdir -p exports && zip -r exports/DESI-Farm-Pages.zip index.html portal shared assets games`.
+For GitHub Pages, publish the root of the main branch. Keep index.html, portal/, shared/, assets/ and games/ together. No other files are required. After changing the site, refresh the archive with `mkdir -p exports && zip -r exports/DESI-Farm-Pages.zip index.html portal shared assets games tests/audio.html`.
 
 The game source lives in games/anda-pakdo/. Its direct index.html URL opens the title screen. The homepage uses #play to start immediately.
+
+## Audio diagnostics
+
+Serve the project over HTTP and open [the audio comparison page](tests/audio.html).
+On iPhone, compare A and B in portrait with the same volume and difficulty.
+Try 40 catches for coincident lay and catch cues, then 60 for three eggs.
+Use the music, effects and silent controls to isolate remaining stutters.
+Compare several runs. Frame intervals include rendering and scheduling delays,
+so a long interval alone cannot identify an audio problem.
+
+Append `?debug=true&engine=web&audio=all&startAt=60` to either index page.
+Diagnostic options require `debug=true`. Engines are `legacy` and `web`.
+Audio choices are `all`, `music`, `effects` and `off`. The starting offset
+only changes difficulty (0–100). Test runs never update the saved best.
+The normal mute setting still applies. Without debug mode the game uses
+Web Audio for short cues and HTML Audio for loops. If sample loading fails,
+or you open the unbundled game from disk, effects fall back to HTML Audio.
+The standalone export embeds all samples.

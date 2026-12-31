@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DESI Farm · Audio comparison</title>
+<style>
+body{margin:0 auto;padding:1.5rem;max-width:30rem;font:1rem/1.45 system-ui;background:#fff6dc;color:#073d35}
+h1{line-height:1.1}a{display:block;background:#073d35;color:#fff6dc;border-radius:1rem;text-decoration:none;margin:.7rem 0;padding:.8rem 1rem;font-weight:bold}
+a:focus-visible{outline:4px solid orange}select{padding:.5rem;border-radius:.5rem;font:inherit}
+</style>
+<h1>Anda Pakdo!<br>Audio comparison</h1>
+<p>Use the same difficulty for both runs. Tap Play on the title screen to enable sound. Use Back to try the next test.</p>
+<label>Start at <select id="level">
+<option>0</option><option>40</option><option selected>60</option><option>80</option><option>100</option>
+</select> catches</label>
+<nav>
+<a href="../games/anda-pakdo/index.html?debug=true&amp;engine=legacy">A · Original audio</a>
+<a href="../games/anda-pakdo/index.html?debug=true&amp;engine=web">B · Web Audio effects</a>
+<a href="../games/anda-pakdo/index.html?debug=true&amp;audio=music">Music and ambience only</a>
+<a href="../games/anda-pakdo/index.html?debug=true&amp;audio=effects">Web Audio effects only</a>
+<a href="../games/anda-pakdo/index.html?debug=true&amp;audio=off">Silent baseline</a>
+</nav>
+<p>The meter shows frames per second, longest frame interval and intervals above 25 ms over the last second. Check that B says “web”. If it says “fallback”, the original engine is playing.</p>
+<p>Scores start at zero. Test runs never update your best.</p>
+<script>
+const level=document.querySelector('select');
+function update(){
+ for(const link of document.links){
+   const url=new URL(link.href);
+   url.searchParams.set('startAt',level.value);
+   link.href=url.href;
+ }
+}
+level.onchange=update;
+window.onpageshow=update;
+update();
+</script>
+</html>
