@@ -10,12 +10,18 @@ output = root / 'exports/Anda-Pakdo.html'
 
 
 def embed(path):
-    kind = 'image/png' if path.suffix == '.png' else 'audio/mpeg'
+    kind = 'image/webp' if path.suffix == '.webp' else 'audio/mpeg'
     return f'data:{kind};base64,' + b64encode(path.read_bytes()).decode()
 
 
 html = (game / 'index.html').read_text()
 html = html.replace('<link rel="icon" href="../../assets/icons/sprout.svg">', '')
+
+
+html = re.sub(r'<link rel="preload" [^>]+>', '', html)
+html = html.replace('assets/images/farm.webp', embed(game / 'assets/images/farm.webp'))
+loading = (root / 'shared/loading.css').read_text()
+html = html.replace('<link rel="stylesheet" href="../../shared/loading.css">', '<style>'+loading+'</style>')
 
 
 def inline_script(match):
@@ -27,9 +33,9 @@ def inline_script(match):
 
 html = re.sub(r'<script src="([^"]+)"></script>', inline_script, html)
 css = (game / 'css/game.css').read_text()
-css = re.sub(r'\.\./assets/images/[a-z]+\.png', lambda m: embed(game / 'css' / m[0]), css)
+css = re.sub(r'\.\./assets/images/[a-z]+\.webp', lambda m: embed(game / 'css' / m[0]), css)
 js = (game / 'js/game.js').read_text()
-js = re.sub(r'assets/(images|sprites)/[a-z]+\.png', lambda m: embed(game / m[0]), js)
+js = re.sub(r'assets/(images|sprites)/[a-z]+\.webp', lambda m: embed(game / m[0]), js)
 sounds = {path.stem: embed(path) for base in (root, game)
           for path in sorted((base / 'assets/sounds').glob('*.mp3'))}
 start = js.index('const soundURLs=')
