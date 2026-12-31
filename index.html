@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Play Anda Pakdo! on DESI Farm. Pick the right hen and catch every egg in this village arcade game.">
+<!-- Preserve the incoming challenge query as the shared URL. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DESI Farm">
+<meta property="og:title" content="Anda Pakdo! • Can you beat my score?">
+<meta property="og:description" content="Four hens, one basket. Tap to take the challenge and catch the golden eggs!">
+<meta property="og:image" content="https://sprphnx.github.io/desi-farm/assets/images/challenge.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Anda Pakdo! A smiling farmer and his hen challenge you to beat the score.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="image" fetchpriority="high" href="assets/images/farm.webp">
 <link rel="icon" href="assets/icons/sprout.svg"><title>DESI Farm · Village Arcade</title>
 <link rel="stylesheet" href="shared/loading.css">
@@ -49,5 +60,13 @@
 </dialog>
 <script src="shared/js/loading.js"></script>
 <script src="shared/js/audio-options.js"></script><script src="shared/js/audio.js"></script>
+<dialog id="invitation" aria-labelledby="inviteTitle">
+<h2 id="inviteTitle">Friend Challenge</h2>
+Your friend scored <strong id="targetScore"></strong>
+Can you beat it?
+<a class="play" id="accept">Accept Challenge</a>
+<a id="normal" href="games/anda-pakdo/index.html#play">Play Normally</a>
+</dialog>
+<script src="shared/js/challenge.js"></script>
 <script src="portal/portal.js"></script>
 </body></html>
