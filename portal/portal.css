@@ -26,7 +26,7 @@ ol{padding-left:1.5em}
 li{margin:.75em 0}
 dialog p{font-size:16px;color:#743814}
 dialog .play{font-size:24px;width:fit-content;margin:1em auto .3em}
-#close{position:absolute;top:12px;right:12px;margin:0;width:34px;height:34px;padding:0;font-size:24px}
+#close,#closeShare{position:absolute;top:12px;right:12px;margin:0;width:34px;height:34px;padding:0;font-size:24px}
 @media(max-aspect-ratio:6/5){
 body{background:#99edff}
 #scene{top:auto;height:62%;object-fit:cover;object-position:96% bottom}
@@ -44,8 +44,8 @@ main{min-height:350px;padding-top:44px}
 h1{width:61vh}
 }
 .score{margin-left:auto}
-#sound{margin:0 0 0 .6em;padding:0;width:2.45em;height:2.45em;min-width:44px;min-height:44px;font-size:clamp(18px,1.65vw,32px);border-radius:32%}
-#sound svg{width:62%}
+#sound,#shareGame{margin:0 0 0 .6em;padding:0;width:2.45em;height:2.45em;min-width:44px;min-height:44px;font-size:clamp(18px,1.65vw,32px);border-radius:32%}
+#sound svg,#shareGame svg{width:62%}
 @media(max-width:360px){.score{padding:.4em .55em;gap:.25em}#sound{margin-left:6px}header{padding-inline:3vw}}
 
 #invitation{text-align:center;font-size:clamp(18px,3vh,26px);background:radial-gradient(#fffce4,#ffde91)}
@@ -53,3 +53,21 @@ h1{width:61vh}
 #targetScore{display:block;font-size:3em;line-height:1.2;color:#08634e}
 #accept,#normal{display:block;font-size:1em;padding-inline:.8em}
 #normal{color:#67350b;margin:.8em auto .2em}
+
+header{z-index:2;pointer-events:none}
+header button{pointer-events:auto}
+header .score{white-space:nowrap}
+@media(max-width:410px){
+  header{padding-inline:2.5vw}
+  header .brand{font-size:5vw;white-space:nowrap}
+  header .score{font-size:3.9vw;gap:.22em;padding:.44em .5em}
+  #sound,#shareGame{margin-left:5px}
+}
+#gameShare{padding:32px 18px 22px;max-height:94dvh;text-align:center}
+#gameShare h2{font-size:clamp(21px,5vw,30px)}
+#gameShare p{margin:.6em auto 1.1em}
+#gameShare :is(button:not(#closeShare),a){width:min(100%,320px);margin:12px auto 0;font-size:clamp(16px,4vw,21px);padding:.55em}
+#gameShare [hidden]{display:none}
+#gameLink{font:inherit;font-size:16px;width:100%;margin-top:12px}
+#shareNotice:not(:empty){margin-top:12px;font-size:16px}
+#gameCode{display:block;width:min(215px,70vw);margin:16px auto 0;border-radius:12px}

@@ -26,6 +26,11 @@
 <header>
 <div class="brand"><svg viewBox="0 0 64 56" aria-hidden="true"><path d="M32 48Q36 22 58 7Q61 37 32 41Q23 14 5 17Q6 40 32 41" fill="#97d833" stroke="#073d32" stroke-width="5" stroke-linejoin="round"/></svg>DESI <span>Farm</span></div>
 <div class="score" title="Your best score in Anda Pakdo!"><svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#8b440a" stroke-width="2" fill="#ffc029" stroke-linejoin="round"><path d="M13 8H2Q3 21 16 22M27 8H38Q37 21 24 22" fill="none" stroke="#ffb70e" stroke-width="4"/><path d="M18 22V30L11 32V36H29V32L22 30V22M9 4H31Q31 25 20 25T9 4Z"/></g><path d="M20 7L22 11L27 12L23 15L24 20L20 17L16 20L17 15L13 12L18 11Z" fill="#fff5b6"/></svg>Best <b id="best">0</b></div>
+<button id="shareGame" aria-label="Share game" aria-haspopup="dialog" title="Share game">
+<svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
+<path d="M24 6 7 16l17 10" fill="none" stroke="currentColor" stroke-width="3.5"/>
+<circle cx="24" cy="6" r="5"/><circle cx="7" cy="16" r="5"/><circle cx="24" cy="26" r="5"/>
+</svg></button>
 <button id="sound" aria-label="Sound"></button>
 </header>
 <main>
@@ -58,6 +63,18 @@
 <p>Use Q and P for the top hens, A and L for the bottom hens. Press Esc to pause.</p>
 <a class="play" href="games/anda-pakdo/index.html#play">Play Now</a>
 </dialog>
+<dialog id="gameShare" aria-labelledby="shareHeading">
+<button id="closeShare" aria-label="Close sharing">×</button>
+<h2 id="shareHeading">Share Anda Pakdo!</h2>
+<p>How many eggs can your friends catch?</p>
+<a id="sendGame" class="play" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
+<button id="otherApps" hidden>Share via other apps</button>
+<button id="copyGame">Copy game link</button>
+<input id="gameLink" aria-label="Game link" readonly hidden>
+<div id="shareNotice" role="status"></div>
+<button id="showCode" aria-expanded="false" aria-controls="gameCode">Show QR code</button>
+<img id="gameCode" alt="Scan to play Anda Pakdo!" hidden>
+</dialog>
 <script src="shared/js/loading.js"></script>
 <script src="shared/js/audio-options.js"></script><script src="shared/js/audio.js"></script>
 <dialog id="invitation" aria-labelledby="inviteTitle">
@@ -68,5 +85,6 @@ Can you beat it?
 <a id="normal" href="games/anda-pakdo/index.html#play">Play Normally</a>
 </dialog>
 <script src="shared/js/challenge.js"></script>
+<script src="portal/share.js"></script>
 <script src="portal/portal.js"></script>
 </body></html>
