@@ -8,6 +8,7 @@ function save(key,value){try{localStorage.setItem('anda.'+key,value)}catch{}}
 let best=Number(read('best'))||0, score=0, record=false;
 let catches=0, goldCaught=0, goldSlot=-1, laid=0;
 const options=farmAudioOptions();
+const tutorial=createTutorial(read,save,options.debug);
 const volumes={hen:1,goldLay:1,goldCatch:.42,catch:.86,crack:.8,tap:.7,record:.55};
 const soundURLs=Object.fromEntries(['theme','courtyard',...Object.keys(volumes)].map(name=>[
   name, (['theme','courtyard'].includes(name)?'../../assets/sounds/':'assets/sounds/')+name+'.mp3'
@@ -29,6 +30,7 @@ const meter=options.debug?frameMeter(game,()=>{
 }):null;
 function display(next){
   page=game.dataset.page=next;
+  $('skip').hidden=page!=='play'||!tutorial.active;
   $('home').hidden=page!=='home';
   $('targets').hidden=$('pause').hidden=page!=='play';
   $('points').hidden=page==='home';
@@ -52,7 +54,7 @@ function dialog(name,title,body,yes,action,no,back){
 function home(){phase='idle';display('home')}
 function help(){
   play('tap');
-  dialog('help','How to Play','<p>① Tap the hen that lays the egg.</p><p>② After 20 catches, follow the teal ring.<br>Switch only after the catch!</p><p>③ Regular +1 · Golden +5<br>After 5 catches, one in every 20 is golden.<br>One crack ends the run.</p><small>Top hens　 Q ・ E　　Bottom hens　 A ・ D<br>Esc to pause　 M for sound</small>','Play',start,'Home',home)
+  dialog('help','How to Play','<p>① Tap the hen that lays the egg.</p><p>② After 20 catches, follow the teal ring.<br>Switch only after the catch!</p><p>③ Regular +1 · Golden +5<br>After 5 catches, one in every 20 is golden.<br>One crack ends the run.</p><small>Top hens　 Q ・ P　　Bottom hens　 A ・ L<br>Esc to pause　 M for sound</small>','Play',start,'Home',home)
 }
 function resume(){pausedTime+=clock()-frozen;display('play')}
 function paused(){
@@ -76,6 +78,14 @@ function stage(){
 }
 function setPhase(name,now){phase=name;started=now}
 function nextEgg(now){
+  if(tutorial.active){
+    const item=tutorial.guide(now,catches);
+    eggs.push(item);
+    laid++;
+    nextWarning=Infinity;
+    play('hen',[1.1,.93,.82,1.2][item.lane]);
+    return;
+  }
   const [,duration,interval,capacity]=stage();
   const free=[0,1,2,3].filter(i=>!eggs.some(e=>e.lane===i));
   const lane=free[Math.floor(Math.random()*free.length)];
@@ -98,10 +108,26 @@ function start(){
   score=catches=goldCaught=laid=pausedTime=0;
   goldSlot=choice=-1;
   eggs=[];feedback=missed=null;record=false;
-  setPhase('ready',clock());
-  nextWarning=started+1150;
+  if(tutorial.begin()){
+    setPhase('running',clock());
+    nextEgg(started);
+  }else{
+    setPhase('ready',clock());
+    nextWarning=started+1150;
+  }
   display('play');
 }
+$('skip').onclick=()=>{
+  if(page!=='play'||!tutorial.active)return;
+  tutorial.finish();
+  $('skip').hidden=true;
+  // A stationary egg hasn't been earned. Keep a catch already in flight.
+  if(eggs[0]?.release===Infinity){
+    eggs=[];laid=catches;
+    nextWarning=clock()+380;
+  }
+  play('tap');
+};
 function advance(now){
   const elapsed=now-started;
   if(phase==='ready'&&now>=nextWarning)setPhase('running',now);
@@ -110,6 +136,7 @@ function advance(now){
     if(first&&now>=first.arrival){
       eggs.shift();
       if(choice!==first.lane){
+        tutorial.result(score);
         missed=first;
         eggs=[];
         setPhase('fall',now);
@@ -117,6 +144,10 @@ function advance(now){
       }
       feedback={...first,time:now};
       catches++;
+      if(first.guided&&catches===3){
+        tutorial.finish();
+        $('skip').hidden=true;
+      }
       if(first.golden)goldCaught++;
       score=catches+4*goldCaught;
       play(first.golden?'goldCatch':'catch');
@@ -141,8 +172,23 @@ function advance(now){
 function select(i){
   if(page!=='play'||phase!=='running')return;
   // Resolve a due catch before applying input between animation frames.
-  advance(clock());
-  if(phase==='running')choice=i;
+  const now=clock();
+  advance(now);
+  if(phase!=='running')return;
+  const item=eggs[0];
+  if(item?.guided){
+    if(item.release!==Infinity)return;
+    if(i!==item.lane){
+      if(!item.wrongAt||now-item.wrongAt>450){
+        item.wrongAt=now;
+        play('hen',[1.1,.93,.82,1.2][item.lane]);
+      }
+      return;
+    }
+    item.release=now;
+    item.arrival=now+item.duration;
+  }else if(tutorial.active)return;
+  choice=i;
 }
 document.querySelectorAll('#targets button').forEach((button,i)=>{
   button.onpointerdown=e=>{if(e.button===0)select(i)};
@@ -150,7 +196,7 @@ document.querySelectorAll('#targets button').forEach((button,i)=>{
 });
 document.addEventListener('keydown',e=>{
   if(document.body.classList.contains('loading')||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
-  const k=e.key.toLowerCase(),i=['q','e','a','d'].indexOf(k);
+  const k=e.key.toLowerCase(),i=['q','p','a','l'].indexOf(k);
   if(i>=0)select(i);
 
   if(k==='escape'){
@@ -230,7 +276,9 @@ function draw(now){
   const end=W*(mobile?.35:.375),startX=h*.87, center=h*.66;
   const lanes=[mobile?302:320,mobile?611:608],ends=[mobile?458:450,mobile?706:711];
   ctx.clearRect(0,0,W,900);
-  const warning=eggs.find(e=>now<e.release);
+  const waiting=eggs[0]?.release===Infinity?eggs[0]:null;
+  const hint=waiting&&now>=waiting.hintAt?waiting:null;
+  const warning=eggs.find(e=>!e.guided&&now<e.release);
   for(let i=0;i<4;i++){
     const right=i%2,low=i>>1,y=lanes[low];
     ctx.save();
@@ -239,16 +287,21 @@ function draw(now){
     wood(startX,y,end,ends[low],mobile?19:34);
     wood(h*.05,y,h*1.18,y,mobile?18:35);
     const laying=i===warning?.lane, selected=i===choice;
+    const guiding=hint?.lane===i;
+    if(guiding){
+      ctx.shadowColor='#ffbf00';ctx.shadowBlur=18;
+      oval(center,y-h*.48,h*(.55+.04*Math.sin(now/160)),h*.56,'#ffe627cc');
+    }
     if(selected){
       ctx.shadowColor='#fff326';ctx.shadowBlur=22;
       oval(center,y-h*.45,h*.57,h*.55,'#ffdc48cc');
     }
-    const bounce=laying?Math.abs(Math.sin(t/90))*h*.14:Math.sin(now/320+i)*3;
+    const bounce=guiding?Math.sin(now/135)*h*.035:laying?Math.abs(Math.sin(t/90))*h*.14:Math.sin(now/320+i)*3;
     if(right){ctx.translate(center*2,0);ctx.scale(-1,1)}
     ctx.drawImage(sprites,right?576:54,low?1068:600,390,390,center-h*.5,y-h-bounce,h,h);
     ctx.shadowBlur=0;
     if(laying)label('!',center,y-h*1.14,h*.38,'#ffdf18');
-    if(!mobile)label(['Q','E','A','D'][i],center,y+29,28,selected?'#ffed43':'white');
+    if(!mobile)label(['Q','P','A','L'][i],center,y+29,28,selected?'#ffed43':'white');
     if(selected&&!laying)label('✓',center,y-h*1.07,h*.3,'#9fff57');
     ctx.restore();
   }
@@ -262,6 +315,12 @@ function draw(now){
   oval(bx-150*scale,fy,164*scale,17*scale,'#64340b55');
   ctx.drawImage(sprites,upper?0:512,0,512,558,bx-(upper?370:376)*scale,fy-539*scale,512*scale,558*scale);
   ctx.restore();
+  if(waiting){
+    const left=waiting.lane%2===0;
+    const pos=center+h*.41;
+    egg(left?pos:W-pos,lanes[waiting.lane>>1]-r*1.23,r,0,false);
+    if(hint)drawTutorialHint(ctx,hint,now,W,center,lanes[hint.lane>>1],h,mobile);
+  }
   if(phase==='ready')label('Tap the hen that lays the egg!',W/2,147,mobile?W*.056:46);
   if(eggs[0]?.golden)label('Golden egg  +5',W/2,mobile?132:154,mobile?W*.061:47,'#ffe440');
   for(const item of eggs){
@@ -281,6 +340,7 @@ function draw(now){
   if(feedback&&now-feedback.time<380){
     const {lane,golden,time}=feedback;
     const t=Math.max(0,now-time),low=lane>>1,sign=lane%2?-1:1,edge=sign===1?end:W-end;
+    if(feedback.guided)label('Shabaash!',W/2,145,mobile?W*.068:52,'#ffeb55');
     if(t<125)egg(edge+sign*t*.22,ends[low]-r+t*.42,r*(1-t/140),t*.03,golden);
     if(golden)for(let i=0;i<12;i++){
       const a=i*Math.PI/6, distance=r*(1+t/85);

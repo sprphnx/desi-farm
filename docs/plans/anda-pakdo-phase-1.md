@@ -35,9 +35,9 @@ Two wooden ramps on each side slope inward toward the farmer. Their ends align w
 | Hen | Basket position | Keyboard |
 | --- | --- | --- |
 | Upper left | Left, raised | Q |
-| Upper right | Right, raised | E |
+| Upper right | Right, raised | P |
 | Lower left | Left, lowered | A |
-| Lower right | Right, lowered | D |
+| Lower right | Right, lowered | L |
 
 - **Touch and mouse** — A single tap or click selects a position. No holding or dragging is required. Pause and sound controls sit outside the selection areas.
 - **Keyboard** — Space starts or retries a run. Escape pauses or resumes. M toggles sound.
