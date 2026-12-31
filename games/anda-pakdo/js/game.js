@@ -7,28 +7,26 @@ function read(key){try{return localStorage.getItem('anda.'+key)}catch{return nul
 function save(key,value){try{localStorage.setItem('anda.'+key,value)}catch{}}
 let best=Number(read('best'))||0, score=0, record=false;
 let catches=0, goldCaught=0, goldSlot=-1, laid=0;
-const sounds={};
-for(const [name,volume] of Object.entries({theme:.32,courtyard:.36,hen:1,goldLay:1,goldCatch:.42,catch:.86,crack:.8,tap:.7,record:.55})){
-  const a=new Audio((['theme','courtyard'].includes(name)?'../../assets/sounds/':'assets/sounds/')+name+'.mp3');
-  a.loop=['theme','courtyard'].includes(name);
-  a.volume=volume;
-  sounds[name]=a;
-}
+const options=farmAudioOptions();
+const volumes={hen:1,goldLay:1,goldCatch:.42,catch:.86,crack:.8,tap:.7,record:.55};
+const soundURLs=Object.fromEntries(['theme','courtyard',...Object.keys(volumes)].map(name=>[
+  name, (['theme','courtyard'].includes(name)?'../../assets/sounds/':'assets/sounds/')+name+'.mp3'
+]));
+const effects=farmEffects(soundURLs,volumes,options.engine,options.effects);
+const loops=options.loops?{theme:new Audio(soundURLs.theme),courtyard:new Audio(soundURLs.courtyard)}:{};
 function play(name,rate=1){
-  if(background.muted||document.hidden)return;
-  const a=sounds[name];
-  if(!a.loop)a.currentTime=0;
-  a.playbackRate=rate;
-  a.preservesPitch=false;
-  a.play().catch(()=>{});
+  if(!background.muted)effects.play(name,rate);
 }
 let page='home', phase='idle', started=0, frozen=0, choice=-1;
 let eggs=[], feedback=null, missed=null, nextWarning=0, pausedTime=0;
 function clock(){return performance.now()-pausedTime}
-const background=farmAudio($('sound'),{theme:sounds.theme,courtyard:sounds.courtyard},stopEffects);
-function stopEffects(){
-  for(const a of Object.values(sounds))if(!a.loop)a.pause();
-}
+const background=farmAudio($('sound'),loops,stopEffects);
+function stopEffects(){effects.stop()}
+const meter=options.debug?frameMeter(game,()=>{
+  const state=background.muted?'muted':options.mode==='off'?'off':
+    options.mode==='music'?'music':options.mode+' / '+effects.status();
+  return 'TEST · '+state+' · pace '+(options.startAt+catches);
+}):null;
 function display(next){
   page=game.dataset.page=next;
   $('home').hidden=page!=='home';
@@ -37,7 +35,8 @@ function display(next){
   $('best').textContent=best;
   $('points').firstElementChild.textContent=score;
   $('overlay').hidden=['home','play'].includes(page);
-  if(page==='home'){ctx.clearRect(0,0,canvas.width,canvas.height);sounds.record.pause()}
+  if(page==='play')meter?.reset();
+  if(page==='home'){ctx.clearRect(0,0,canvas.width,canvas.height);effects.stop('record')}
   if(['pause','quit'].includes(page))stopEffects();
 }
 function dialog(name,title,body,yes,action,no,back){
@@ -73,7 +72,7 @@ const stages=[
   [60,1500,700,3], [80,1400,600,3], [100,1400,450,4]
 ];
 function stage(){
-  for(let i=stages.length-1;i>=0;i--)if(catches>=stages[i][0])return stages[i];
+  for(let i=stages.length-1;i>=0;i--)if(catches+options.startAt>=stages[i][0])return stages[i];
 }
 function setPhase(name,now){phase=name;started=now}
 function nextEgg(now){
@@ -95,7 +94,7 @@ function nextEgg(now){
   else play('hen',[1.1,.93,.82,1.2][lane]);
 }
 function start(){
-  sounds.record.pause();
+  effects.stop('record');
   score=catches=goldCaught=laid=pausedTime=0;
   goldSlot=choice=-1;
   eggs=[];feedback=missed=null;record=false;
@@ -121,7 +120,7 @@ function advance(now){
       if(first.golden)goldCaught++;
       score=catches+4*goldCaught;
       play(first.golden?'goldCatch':'catch');
-      if(score>best){record=true;best=score;save('best',best)}
+      if(!options.debug && score>best){record=true;best=score;save('best',best)}
       $('points').firstElementChild.textContent=score;
       $('best').textContent=best;
       if(!eggs.length)nextWarning=now+380;
@@ -305,9 +304,9 @@ function draw(now){
     }
   }
 }
-function frame(){
+function frame(timestamp){
   const now=clock();
-  if(page==='play'){advance(now);draw(now)}
+  if(page==='play'){advance(now);draw(now);meter?.tick(timestamp)}
   requestAnimationFrame(frame);
 }
 sprites.decode().then(()=>requestAnimationFrame(frame));
@@ -315,7 +314,7 @@ sprites.decode().then(()=>requestAnimationFrame(frame));
 // The farm's Play Now link bypasses the standalone title screen.
 if(location.hash==='#play'){
   const farm=document.createElement('a');
-  farm.href='../../index.html';
+  farm.href='../../index.html'+(options.debug?location.search:'');
   farm.textContent='‹ DESI Farm';
   farm.className='farm-link';
   game.append(farm);
