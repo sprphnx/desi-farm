@@ -12,19 +12,37 @@
 <img id="scene" alt="" src="assets/images/farm.webp" fetchpriority="high">
 <canvas aria-label="Four hens and a farmer catching eggs"></canvas>
 <section id="targets" hidden>
-<button aria-label="Upper left hen Q"></button><button aria-label="Upper right hen E"></button>
-<button aria-label="Lower left hen A"></button><button aria-label="Lower right hen D"></button>
+<button aria-label="Upper left hen Q"></button><button aria-label="Upper right hen P"></button>
+<button aria-label="Lower left hen A"></button><button aria-label="Lower right hen L"></button>
 </section>
 <section id="home" hidden>
 <button class="play" aria-label="Play">PLAY</button><button class="help">How to Play</button>
 </section>
 <div id="hud"><span id="points" hidden>Score <b>0</b>　</span>Best <b id="best">0</b></div>
+<div id="goal" hidden></div>
 <button id="skip" hidden>Skip</button>
 <div id="tools"><button id="sound" aria-label="Toggle sound"></button><button id="pause" aria-label="Pause" hidden>Ⅱ</button></div>
 <section id="overlay" hidden>
 <article id="panel" role="dialog" aria-modal="true" aria-labelledby="heading">
 <h1 id="heading"></h1><div id="content"></div>
-<button id="primary"></button><button id="secondary"></button>
+<button id="primary"></button><button id="shareScore" hidden>Share Score</button><button id="secondary"></button>
 </article></section>
-</main><script src="../../shared/js/loading.js"></script>
-<script src="../../shared/js/audio-options.js"></script><script src="../../shared/js/audio.js"></script><script src="../../shared/js/sound-effects.js"></script><script src="js/diagnostics.js"></script><script src="js/tutorial.js"></script><script src="js/game.js"></script></body></html>
+</main>
+<dialog id="sharePanel" aria-labelledby="shareTitle">
+<div class="shareLayout">
+<img id="preview" alt="Scorecard with challenge QR code" hidden>
+<div class="actions">
+<h2 id="shareTitle">Share Score</h2>
+<button id="native" hidden>Share…</button>
+<a id="whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+<a id="download" hidden>Download PNG</a>
+<button id="copyLink">Copy link</button>
+<input id="manual" aria-label="Challenge link" readonly hidden>
+<div id="shareStatus" role="status"></div>
+<button id="back">Back to results</button>
+</div></div>
+</dialog>
+<script src="../../shared/js/loading.js"></script>
+<script src="../../shared/js/audio-options.js"></script><script src="../../shared/js/audio.js"></script><script src="../../shared/js/sound-effects.js"></script><script src="js/diagnostics.js"></script><script src="js/tutorial.js"></script><script src="../../shared/js/challenge.js"></script>
+<script src="js/share.js"></script>
+<script src="js/game.js"></script></body></html>

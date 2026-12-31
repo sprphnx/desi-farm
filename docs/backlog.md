@@ -29,7 +29,7 @@ Effort estimates are relative. Medium means a contained change to one game or th
 
 | Phase | Feature | Player benefit | Effort | Priority |
 | --- | --- | --- | --- | --- |
-| 2.3 | [F01 Scorecards](#f01-scorecards) and [F02 Friend challenges](#f02-friend-challenges) | Turn a shared link into a friendly competition | Medium | Next |
+| 2.3 | [F01 Scorecards](#f01-scorecards) and [F02 Friend challenges](#f02-friend-challenges) | Turn a shared link into a friendly competition | Medium | In review |
 | 2.4 | [F03 Survival and lives](#f03-survival-and-lives) | Recover from a mistake and play longer | Medium | Next |
 | 2.5 | [F04 Special eggs](#f04-special-eggs) | Make players decide when to catch or avoid an egg | Medium | Next |
 | 2.6 | [F05 Time Attack](#f05-time-attack) | Fit a complete game into one minute | Medium | Soon |
@@ -49,13 +49,13 @@ Add **Share score** to the results screen. Generate an illustrated card with the
 - Offer the device share sheet, WhatsApp text and link, image download and copy link. Let the player choose the recipient and confirm sending.
 - Start with the existing game URL. Once F02 ships, use the same challenge URL in the message and QR code.
 - **Check** that the card matches the finished run, scans from another phone and still downloads when native sharing is unavailable. Cancelling must leave Play Again available.
-- **Decide** whether to include an optional nickname or keep the first version anonymous.
+- The first version is anonymous. Offer sharing after a positive score.
 
 ## F02 Friend challenges
 
 A player who scores 87 can send [a challenge link](https://sprphnx.github.io/desi-farm/?challenge=87). This is an example URL for the proposed feature. The recipient sees the target before starting, can accept or play normally, and can send a return challenge after the round.
 
-- Show the target alongside the score without covering the ramps. Celebrate when the player beats it. A suggested rule would make 87 a tie and 88 a win.
+- Show the target alongside the score without covering the ramps. Celebrate when the player beats it. For a target of 87, 87 is a tie and 88 wins.
 - Carry the game and mode in future links. Ignore invalid or unsupported targets and open normal play. Treat shared scores as informal because anyone can edit a URL.
 - **Check** the full journey from sharing on one device to accepting on another, including ties, retries and declining a challenge.
 - **Dependency** — Reuse F01 sharing. Neither feature requires an account or backend.

@@ -25,3 +25,12 @@ revealFarm([]).then(()=>{
     image.src = 'games/anda-pakdo/assets/'+asset;
   }
 });
+
+const target = challengeTarget(location.search);
+if (target) {
+  const invitation = document.querySelector('#invitation');
+  document.querySelector('#targetScore').textContent = target;
+  document.querySelector('#accept').href = 'games/anda-pakdo/index.html?challenge='+target+'#play';
+  document.querySelector('#normal').onclick = () => invitation.close();
+  invitation.showModal();
+}

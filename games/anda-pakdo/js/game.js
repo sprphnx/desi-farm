@@ -28,8 +28,18 @@ const meter=options.debug?frameMeter(game,()=>{
     options.mode==='music'?'music':options.mode+' / '+effects.status();
   return 'TEST · '+state+' · pace '+(options.startAt+catches);
 }):null;
+let target = location.hash==='#play' ? challengeTarget(location.search) : 0;
+function updateGoal(){
+  $('goal').hidden=!target || page!=='play';
+  if(target){
+    $('goal').textContent=score>target?'Challenge won!':'Beat '+target;
+    $('goal').classList.toggle('won',score>target);
+  }
+}
 function display(next){
+  $('shareScore').hidden=next!=='result'||!score||options.debug;
   page=game.dataset.page=next;
+  updateGoal();
   $('skip').hidden=page!=='play'||!tutorial.active;
   $('home').hidden=page!=='home';
   $('targets').hidden=$('pause').hidden=page!=='play';
@@ -51,7 +61,12 @@ function dialog(name,title,body,yes,action,no,back){
     $(id).onclick=()=>{play('tap');fn()};
   }
 }
-function home(){phase='idle';display('home')}
+function home(){
+  if(target){
+    target=0;
+    history.replaceState(null,'',location.pathname);
+  }
+  phase='idle';display('home')}
 function help(){
   play('tap');
   dialog('help','How to Play','<p>① Tap the hen that lays the egg.</p><p>② After 20 catches, follow the teal ring.<br>Switch only after the catch!</p><p>③ Regular +1 · Golden +5<br>After 5 catches, one in every 20 is golden.<br>One crack ends the run.</p><small>Top hens　 Q ・ P　　Bottom hens　 A ・ L<br>Esc to pause　 M for sound</small>','Play',start,'Home',home)
@@ -150,6 +165,7 @@ function advance(now){
       }
       if(first.golden)goldCaught++;
       score=catches+4*goldCaught;
+      if(target)updateGoal();
       play(first.golden?'goldCatch':'catch');
       if(!options.debug && score>best){record=true;best=score;save('best',best)}
       $('points').firstElementChild.textContent=score;
@@ -165,7 +181,9 @@ function advance(now){
       <div class="counts"><span>Regular eggs</span><b>${catches-goldCaught}</b>
       <span>Golden eggs</span><b>${goldCaught}</b></div>
       ${record?'<small>Wah! New record!</small>':''}`;
-    dialog('result','Anda toot gaya!',summary,'Play Again',start,'Home',home);
+    const title=!target?'Anda toot gaya!':score>target?'Challenge won!':score===target?'It’s a tie!':'Beat '+target+' to win';
+    dialog('result',title,summary,'Play Again',start,'Home',home);
+    $('shareScore').onclick=()=>openScorecard({score,regular:catches-goldCaught,golden:goldCaught});
     if(record)play('record');
   }
 }
@@ -195,6 +213,7 @@ document.querySelectorAll('#targets button').forEach((button,i)=>{
   button.onclick=e=>{if(!e.detail)select(i)};
 });
 document.addEventListener('keydown',e=>{
+  if($('sharePanel').open || (e.key===' ' && e.target.closest?.('button:focus-visible')))return;
   if(document.body.classList.contains('loading')||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
   const k=e.key.toLowerCase(),i=['q','p','a','l'].indexOf(k);
   if(i>=0)select(i);

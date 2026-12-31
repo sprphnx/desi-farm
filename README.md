@@ -18,6 +18,14 @@ Best scores and sound settings are local to the browser and may reset if you mov
 
 [Backlog](docs/backlog.md) · [Phase 1 plan](docs/plans/anda-pakdo-phase-1.md) · [QR codes](docs/design/qr-codes/)
 
+## Sharing and challenges
+
+After scoring at least one point, select **Share Score**. The browser generates an anonymous 1080 × 1350 PNG. WhatsApp opens a prepared message with the link. The device share sheet includes the image when supported. Download and manual link copying work without those integrations. No scores are uploaded by the game.
+
+Open `/?challenge=10` on a local server to test the invitation. Beat the target to win. Play Again retains it and Home clears it. Shared links always use the public GitHub Pages address, including from offline builds. Targets are editable and intended for friendly play.
+
+The QR encoder is [qrcode-generator 2.0.4](https://www.npmjs.com/package/qrcode-generator/v/2.0.4) by Kazuhiko Arase, bundled in `shared/vendor` under the MIT license.
+
 ## Development
 
 Open games/anda-pakdo/index.html to run the game from source. Keep the repository layout intact so the game can load shared resources. The game uses plain browser JavaScript, HTML Canvas and CSS. Edit js/game.js for timing, controls and animation, and css/game.css for layout. Run `python3 scripts/build-offline.py` from this folder to rebuild the standalone file. No dependencies are needed.

@@ -28,7 +28,11 @@ def inline_script(match):
     path = game / match[1]
     if path.name == 'game.js':
         return match[0]
-    return '<script>'+path.read_text()+'</script>'
+    source = path.read_text()
+    if path.name == 'share.js':
+        source = (root / 'shared/vendor/qrcode.js').read_text() + '\n' + source
+        source = source.replace('../../assets/images/farm.webp', embed(root / 'assets/images/farm.webp'))
+    return '<script>'+source+'</script>'
 
 
 html = re.sub(r'<script src="([^"]+)"></script>', inline_script, html)
