@@ -18,6 +18,8 @@ Best scores and sound settings are local to the browser and may reset if you mov
 
 [Backlog](docs/backlog.md) · [Phase 1 plan](docs/plans/anda-pakdo-phase-1.md) · [QR codes](docs/design/qr-codes/)
 
+Choose Classic or Survival above Play Now. Each mode has its own best. Accepting a challenge uses its mode for that run and retries without changing the saved selection. Links without a mode use Classic. Use `?mode=survival&challenge=10` to test a Survival invitation.
+
 ## Sharing and challenges
 
 After scoring at least one point, select **Share Score**. The browser generates an anonymous 1080 × 1350 PNG. WhatsApp opens a prepared message with the link. The device share sheet includes the image when supported. Download and manual link copying work without those integrations. No scores are uploaded by the game.
@@ -37,6 +39,10 @@ Open the root index.html for the landing page. To share the best score between p
 For GitHub Pages, publish the root of the main branch. Keep index.html, portal/, shared/, assets/ and games/ together. No other files are required. After changing the site, refresh the archive with `mkdir -p exports && zip -r exports/DESI-Farm-Pages.zip index.html portal shared assets games tests/audio.html`.
 
 The game source lives in games/anda-pakdo/. Its direct index.html URL opens the title screen. The homepage uses #play to start immediately.
+
+## Survival checks
+
+Serve the repository over HTTP and open [the Survival regression checks](tests/survival.html). The page exercises simultaneous eggs, recovery timing, pause, golden slots and restart at maximum speed without updating records.
 
 ## Audio diagnostics
 

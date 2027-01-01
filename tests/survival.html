@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Survival regression checks</title>
+<h1>Survival regression checks</h1>
+<pre id="report">Loading game…</pre>
+<iframe title="Survival game" width="390" height="700" src="../games/anda-pakdo/index.html?mode=survival&amp;debug=true&amp;audio=off&amp;startAt=100#play"></iframe>
+<script>
+// Run over HTTP. Diagnostic mode prevents changes to records and tutorials.
+const frame=document.querySelector('iframe');
+const report=document.querySelector('#report');
+frame.onload=async()=>{
+  const win=frame.contentWindow;
+  const doc=win.document;
+  const check=(condition,label)=>{
+    if(!condition)throw Error(label);
+    report.textContent+='✓ '+label+'\n';
+  };
+  try{
+    for(let i=0;i<100 && doc.body.classList.contains('loading');i++)
+      await new Promise(resolve=>setTimeout(resolve,100));
+    report.textContent='';
+    // Use the same clock and state transitions as a real run.
+    win.check=check;
+    const test=doc.createElement('script');
+    test.textContent='('+exercise.toString()+')()';
+    doc.body.append(test);
+    if(!win.passed)throw Error(win.failure||'Test did not finish');
+    report.textContent+='PASS';
+  }catch(error){report.textContent+='FAIL '+error.message}
+};
+function exercise(){
+  try{
+    let time=0;
+    clock=()=>time-pausedTime;
+    const step=ms=>{time+=ms;advance(clock())};
+    start();
+    check(survival && lives===3 && stage()[3]===4,'Three lives at maximum difficulty');
+    step(1150);
+    for(let i=0;i<3;i++)step(450);
+    check(eggs.length===4,'Four eggs in flight or pending');
+    // Force a bonus in the last pending slot, then miss the first.
+    laid=9;
+    goldSlot=3;
+    eggs[3].golden=true;
+    step(eggs[0].arrival-clock());
+    check(lives===2 && !eggs.length && !score,'One penalty and no points for cleared eggs');
+    step(310);
+    pause();
+    time+=5000;
+    resume();
+    step(1689);
+    select(1);
+    check(choice===-1 && !eggs.length,'Recovery freezes on pause and ignores input');
+    step(1);
+    check(laid===10 && goldSlot===3 && !eggs[0].golden && eggs[0].release>clock(),'Fresh warning after two seconds without replaying a bonus');
+    for(let left=1;left>=0;left--){
+      step(eggs[0].arrival-clock());
+      step(310);
+      check(lives===left,'Remaining lives '+left);
+      step(left?1690:750);
+    }
+    check(page==='result','Third miss ends the run');
+    start();
+    check(lives===3 && !score && !laid,'Retry resets lives and egg schedule');
+    pause();
+    window.passed=true;
+  }catch(error){window.failure=error.message}
+}
+</script>
+</html>

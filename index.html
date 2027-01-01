@@ -49,7 +49,11 @@
 <use href="#letters"/>
 <path d="M54 96l-30 -9m44 -19L47 43m489 57l35 -14m-43 -14l18 -26" stroke="#ffbb0c" stroke-width="13" stroke-linecap="round"/>
 </g></svg></h1>
-<p>Four hens. One basket.<br>How many eggs can you catch?</p>
+<div class="modes" role="radiogroup" aria-label="Game mode">
+<label><input type="radio" name="mode" value="classic" checked><span>🥚 Classic</span></label>
+<label><input type="radio" name="mode" value="survival"><span>❤️ Survival</span></label>
+</div>
+<p id="rule">One miss. Game over!</p>
 <a class="play" href="games/anda-pakdo/index.html#play"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4Q4 1 7 2L22 11Q23 12 22 13L7 22Q4 23 4 20Z"/></svg>Play Now</a>
 <button id="help">How to Play</button>
 </main>
@@ -59,7 +63,7 @@
 <ol><li>Watch for the hen that lays an egg. Tap or click her corner to move the basket.</li>
 <li>Picked the wrong hen? Switch before the egg reaches the end of the ramp.</li>
 <li>After 20 catches, eggs overlap. The teal ring marks the next catch. Keep your basket there until the egg lands, then switch.</li>
-<li>Regular eggs earn 1 point. After 5 catches, one random egg in each group of 20 is golden and earns 5 points. The eggs get faster. One cracked egg ends your run!</li></ol>
+<li>Regular eggs earn 1 point. After 5 catches, one random egg in each group of 20 is golden and earns 5 points. The eggs get faster. <span id="missRule">One cracked egg ends your run!</span></li></ol>
 <p>Use Q and P for the top hens, A and L for the bottom hens. Press Esc to pause.</p>
 <a class="play" href="games/anda-pakdo/index.html#play">Play Now</a>
 </dialog>

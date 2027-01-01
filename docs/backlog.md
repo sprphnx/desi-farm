@@ -1,6 +1,6 @@
 # DESI Farm backlog
 
-**Last reviewed 31 December 2026 · Current release 2.2 · All future work proposed**
+**Last reviewed 1 January 2027 · Current release 2.3 · F03 in review**
 
 The first feedback on *Anda Pakdo!* was “fun pastime.” Keep it easy to start a short round. Give players a reason to try again, share a score or return tomorrow.
 
@@ -20,8 +20,17 @@ The first feedback on *Anda Pakdo!* was “fun pastime.” Keep it easy to start
 | 1.0 | Catch eggs from four hens using touch, mouse or keyboard. Correct a choice before arrival. One miss ends the run. Pause, mute and save a personal best locally. |
 | 2.1 | Catch golden eggs for 5 points. After five regular eggs, each block of 20 has one randomly placed golden egg. See separate counts on the results screen. |
 | 2.2 | Follow the teal ring as eggs overlap. The basket stays in position. Up to two eggs roll after 20 catches, three after 60 and four after 100. |
+| 2.3 | Share a [scorecard](#f01-scorecards), send a [friend challenge](#f02-friend-challenges) or invite friends directly from the homepage. |
 
-Preserve these rules as **Classic** when adding modes. Keep its existing personal best. Track scores separately whenever new rules change how points are earned.
+### Recent production updates
+
+| Update | What changed | Merge |
+| --- | --- | --- |
+| Landing page sharing | The share button beside Sound sends a [game invitation](https://sprphnx.github.io/desi-farm/portal/play.html) without a score or target. Players can use WhatsApp, supported sharing apps, a copied link or a QR code. Invitations have their own artwork. | [#6 · aa69702](https://github.com/sprphnx/desi-farm/pull/6) |
+| Scorecards and friend challenges | Players can share a finished run and invite friends to beat it. The owner confirmed WhatsApp sharing works in production. | [#5 · 00d850a](https://github.com/sprphnx/desi-farm/pull/5) |
+| First-time tutorial | Three guided catches teach players to tap the hen. Players can skip and keep their points. Two consecutive zero-score runs bring the hints back. Desktop controls are Q/P above and A/L below. | [#4 · 0e24db6](https://github.com/sprphnx/desi-farm/pull/4) |
+
+Preserve the current scoring and one-miss rule as **Classic** when adding modes. Keep its existing personal best. Track scores separately whenever new rules change how points are earned.
 
 ## Suggested release order
 
@@ -29,8 +38,7 @@ Effort estimates are relative. Medium means a contained change to one game or th
 
 | Phase | Feature | Player benefit | Effort | Priority |
 | --- | --- | --- | --- | --- |
-| 2.3 | [F01 Scorecards](#f01-scorecards) and [F02 Friend challenges](#f02-friend-challenges) | Turn a shared link into a friendly competition | Medium | In review |
-| 2.4 | [F03 Survival and lives](#f03-survival-and-lives) | Recover from a mistake and play longer | Medium | Next |
+| 2.4 | [F03 Survival and lives](#f03-survival-and-lives) | Recover from a mistake and play longer | Medium | In review |
 | 2.5 | [F04 Special eggs](#f04-special-eggs) | Make players decide when to catch or avoid an egg | Medium | Next |
 | 2.6 | [F05 Time Attack](#f05-time-attack) | Fit a complete game into one minute | Medium | Soon |
 | 2.7 | [F06 Statistics and badges](#f06-statistics-and-badges) | Give progress across runs a purpose | Medium | Soon |
@@ -44,28 +52,31 @@ Effort estimates are relative. Medium means a contained change to one game or th
 
 ## F01 Scorecards
 
-Add **Share score** to the results screen. Generate an illustrated card with the game and mode, score, regular and golden catches, a challenge invitation and a scannable QR code. For example, 67 regular eggs and 4 golden eggs give 71 catches and 87 points.
+**Released in 2.3** · [PR #5](https://github.com/sprphnx/desi-farm/pull/5)
 
-- Offer the device share sheet, WhatsApp text and link, image download and copy link. Let the player choose the recipient and confirm sending.
-- Start with the existing game URL. Once F02 ships, use the same challenge URL in the message and QR code.
-- **Check** that the card matches the finished run, scans from another phone and still downloads when native sharing is unavailable. Cancelling must leave Play Again available.
-- The first version is anonymous. Offer sharing after a positive score.
+After a positive score, **Share Score** creates an anonymous 1080 × 1350 PNG on the device. It shows the Classic score, regular and golden egg counts, and a challenge QR code. For example, 67 regular eggs and 4 golden eggs give 71 catches and 87 points.
+
+- WhatsApp prepares a Hinglish invitation with a tappable link to the same target as the QR code.
+- Players can copy the link, download the image or use the device share sheet where supported. Cancelling leaves Play Again available.
 
 ## F02 Friend challenges
 
-A player who scores 87 can send [a challenge link](https://sprphnx.github.io/desi-farm/?challenge=87). This is an example URL for the proposed feature. The recipient sees the target before starting, can accept or play normally, and can send a return challenge after the round.
+**Released in 2.3** · [PR #5](https://github.com/sprphnx/desi-farm/pull/5)
 
-- Show the target alongside the score without covering the ramps. Celebrate when the player beats it. For a target of 87, 87 is a tie and 88 wins.
-- Carry the game and mode in future links. Ignore invalid or unsupported targets and open normal play. Treat shared scores as informal because anyone can edit a URL.
-- **Check** the full journey from sharing on one device to accepting on another, including ties, retries and declining a challenge.
-- **Dependency** — Reuse F01 sharing. Neither feature requires an account or backend.
+Open an [87-point challenge](https://sprphnx.github.io/desi-farm/?challenge=87) to see the target and choose **Accept Challenge** or **Play Normally**. Matching 87 is a tie. Scoring 88 or more wins.
+
+- Play Again keeps the target. Home clears it. Players can share their own positive score as a return challenge.
+- Invalid or unsupported targets open normal play. Challenges need no account or backend. Anyone can edit the target in the URL, so scores are informal.
+- **Future work** — Include game and mode identifiers when more games or modes ship.
 
 ## F03 Survival and lives
 
-Offer **Classic** and **Survival** side by side. Survival starts with three hearts. A missed egg removes one heart. Losing the last heart ends the run. A future life egg can restore a heart up to the cap of three.
+**In review** · [Plan and desktop/mobile mockups](plans/f03-survival-and-lives.md)
+
+Offer **Classic** and **Survival** side by side. Survival starts with three hearts. A missed egg removes one heart. Losing the last heart ends the run. Life Eggs are deferred to F04.
 
 - Show remaining hearts and a brief farmer reaction. Use a visual cue as well as a sound for each loss.
-- **Decide** what happens to eggs already rolling after a miss. A short recovery pause with cleared ramps could prevent a single mistake costing several hearts. Define how cleared golden eggs count.
+- Clear the ramps after one lost life. With lives remaining, resume after two seconds at the same difficulty. The plan covers golden eggs and overlapping misses.
 - **Check** that a miss costs exactly one heart, retries restore all three, and changing modes preserves the Classic score and one-miss rule.
 
 ## F04 Special eggs
