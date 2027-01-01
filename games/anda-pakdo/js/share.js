@@ -13,7 +13,7 @@ function loadEncoder(){
 }
 
 // Build only on demand. The game and offline export both share public links.
-async function renderCard({score,regular,golden},url){
+async function renderCard({score,regular,golden,mode},url){
   await loadEncoder();
   const card=document.createElement('canvas');
   card.width=1080;
@@ -69,7 +69,7 @@ async function renderCard({score,regular,golden},url){
   box(0,600,1080,12,0,gold);
   box(57,548,440,95,48,gold);
   text(champion?'Kamaal!':score>=20?'Shabaash!':'Wah ji wah!',277,614,56,teal);
-  text('CLASSIC',836,680,38,cream);
+  text(mode.toUpperCase(),836,680,38,cream);
   text(score,270,838,216,gold,440);
   text('POINTS',270,912,54,cream);
   for(const [label,count,y] of [['Regular',regular,781],['Golden',golden,888]]){
@@ -98,8 +98,8 @@ async function renderCard({score,regular,golden},url){
 }
 
 async function openScorecard(run){
-  const url='https://sprphnx.github.io/desi-farm/?challenge='+run.score;
-  const caption='🐔 Anda Pakdo! · DESI Farm\nMaine '+run.score+' points banaye! 😎\n🥚 '+run.regular+' regular · 🌟 '+run.golden+' golden\nDum hai toh mera score beat karo!\n\n👇 Tap here to accept my challenge';
+  const url='https://sprphnx.github.io/desi-farm/?'+(run.mode==='Survival'?'mode=survival&':'')+'challenge='+run.score;
+  const caption='🐔 Anda Pakdo! · DESI Farm · '+run.mode+'\nMaine '+run.score+' points banaye! 😎\n🥚 '+run.regular+' regular · 🌟 '+run.golden+' golden\nDum hai toh mera score beat karo!\n\n👇 Tap here to accept my challenge';
   const message=caption+'\n'+url;
   const panel=$('sharePanel'),status=$('shareStatus'),preview=$('preview');
   const session=new AbortController();

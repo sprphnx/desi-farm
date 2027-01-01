@@ -71,3 +71,28 @@ header .score{white-space:nowrap}
 #gameLink{font:inherit;font-size:16px;width:100%;margin-top:12px}
 #shareNotice:not(:empty){margin-top:12px;font-size:16px}
 #gameCode{display:block;width:min(215px,70vw);margin:16px auto 0;border-radius:12px}
+
+main{padding-top:7vh}
+ h1{width:min(39vw,57vh)}
+ .modes{margin-top:3.5vh;display:flex;padding:4px;background:#06483d;border:3px solid #ffce54;border-radius:60px;box-shadow:0 4px #653200,0 6px 12px #00362b44;color:#fff7cd;font-size:clamp(16px,min(2vw,3.25vh),36px)}
+ .modes label{position:relative;width:7.5em}
+ .modes input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+ .modes input:focus-visible+span{outline:3px solid #0051bc;outline-offset:2px}
+ .modes span{display:grid;place-items:center;min-height:44px;white-space:nowrap;padding:.42em .1em;text-align:center;border-radius:48px}
+ .modes input:checked+span{background:linear-gradient(#fff7b3,#ffbb27);color:#502600;box-shadow:inset 0 2px white,0 2px #321800}
+ main #rule{margin:1.6vh 0 2.1vh;font-size:2.85vh;text-shadow:0 1px 4px #fffee7,0 0 9px #fff,0 0 4px #fff,0 0 4px #fff}
+ @media(max-aspect-ratio:6/5){
+ main{padding:86px 0 0}
+ h1{width:min(69vw,34vh)}
+ .modes{font-size:min(4.7vw,20px);margin-top:18px}
+ main #rule{font-size:18px;margin:12px 0}
+ #scene{height:54%;object-position:93% bottom}
+ body:after{background:linear-gradient(#65ddfb,#a1efff 46%,transparent 57%)}
+ }
+@media(min-aspect-ratio:6/5) and (max-height:540px){
+ main{padding-top:12vh;min-height:360px}
+ h1{width:42vh}
+ .modes{margin-top:1.8vh}
+ main #rule{font-size:15px}
+ #help{margin-top:10px}
+}

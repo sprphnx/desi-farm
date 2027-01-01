@@ -5,13 +5,18 @@ const sprites=new Image();
 sprites.src='assets/sprites/sprites.webp';
 function read(key){try{return localStorage.getItem('anda.'+key)}catch{return null}}
 function save(key,value){try{localStorage.setItem('anda.'+key,value)}catch{}}
-let best=Number(read('best'))||0, score=0, record=false;
+const survival=gameMode(location.search)==='survival';
+const modeName=survival?'Survival':'Classic';
+const bestKey=survival?'best.survival':'best';
+let lives=3,missTime=0;
+let best=Number(read(bestKey))||0, score=0, record=false;
 let catches=0, goldCaught=0, goldSlot=-1, laid=0;
 const options=farmAudioOptions();
 const tutorial=createTutorial(read,save,options.debug);
 const volumes={hen:1,goldLay:1,goldCatch:.42,catch:.86,crack:.8,tap:.7,record:.55};
+if(survival)volumes.life=.68;
 const soundURLs=Object.fromEntries(['theme','courtyard',...Object.keys(volumes)].map(name=>[
-  name, (['theme','courtyard'].includes(name)?'../../assets/sounds/':'assets/sounds/')+name+'.mp3'
+  name, (['theme','courtyard'].includes(name)?'../../assets/sounds/':'assets/sounds/')+name+(name==='life'?'.wav':'.mp3')
 ]));
 const effects=farmEffects(soundURLs,volumes,options.engine,options.effects);
 const loops=options.loops?{theme:new Audio(soundURLs.theme),courtyard:new Audio(soundURLs.courtyard)}:{};
@@ -36,10 +41,21 @@ function updateGoal(){
     $('goal').classList.toggle('won',score>target);
   }
 }
+function showLives(){
+  $('hearts').hidden=!survival||page!=='play';
+  $('loss').hidden=!survival||page!=='play'||phase!=='broken';
+  if(!survival)return;
+  $('hearts').innerHTML=[0,1,2].map(i=>i<lives?'<span>♥</span>':'<span class="empty">♡</span>').join('');
+  $('hearts').setAttribute('aria-label',lives+' of 3 lives remaining');
+  if(!$('loss').hidden){
+    $('reaction').textContent=lives ? lives+(lives===1?' life left':' lives left') : 'Out of lives!';
+  }
+}
 function display(next){
   $('shareScore').hidden=next!=='result'||!score||options.debug;
   page=game.dataset.page=next;
   updateGoal();
+  showLives();
   $('skip').hidden=page!=='play'||!tutorial.active;
   $('home').hidden=page!=='home';
   $('targets').hidden=$('pause').hidden=page!=='play';
@@ -64,11 +80,23 @@ function dialog(name,title,body,yes,action,no,back){
 function home(){
   if(target){
     target=0;
-    history.replaceState(null,'',location.pathname);
+    history.replaceState(null,'',location.pathname+(survival?'?mode=survival':''));
   }
-  phase='idle';display('home')}
+  phase='idle';
+  display('home');
+}
+$('changeMode').textContent=modeName+' · Switch mode';
+$('changeMode').onclick=()=>{
+  const mode=survival?'classic':'survival';
+  save('mode',mode);
+  location.search='?mode='+mode;
+};
 function help(){
   play('tap');
+  if(survival){
+    dialog('help','Survival','<p>Tap the laying hen. Catch regular eggs for 1 point and golden eggs for 5. Follow the teal ring when eggs overlap.</p><p>Each miss costs a heart. After two seconds, play resumes at the same speed. Three misses end the run.</p>','Play',start,'Home',home);
+    return;
+  }
   dialog('help','How to Play','<p>① Tap the hen that lays the egg.</p><p>② After 20 catches, follow the teal ring.<br>Switch only after the catch!</p><p>③ Regular +1 · Golden +5<br>After 5 catches, one in every 20 is golden.<br>One crack ends the run.</p><small>Top hens　 Q ・ P　　Bottom hens　 A ・ L<br>Esc to pause　 M for sound</small>','Play',start,'Home',home)
 }
 function resume(){pausedTime+=clock()-frozen;display('play')}
@@ -119,6 +147,7 @@ function nextEgg(now){
   else play('hen',[1.1,.93,.82,1.2][lane]);
 }
 function start(){
+  lives=3;
   effects.stop('record');
   score=catches=goldCaught=laid=pausedTime=0;
   goldSlot=choice=-1;
@@ -151,7 +180,14 @@ function advance(now){
     if(first&&now>=first.arrival){
       eggs.shift();
       if(choice!==first.lane){
-        tutorial.result(score);
+        if(survival){
+          lives--;
+          missTime=now;
+          feedback=null;
+          choice=-1;
+          showLives();
+        }
+        if(!survival||lives===0)tutorial.result(score);
         missed=first;
         eggs=[];
         setPhase('fall',now);
@@ -167,23 +203,32 @@ function advance(now){
       score=catches+4*goldCaught;
       if(target)updateGoal();
       play(first.golden?'goldCatch':'catch');
-      if(!options.debug && score>best){record=true;best=score;save('best',best)}
+      if(!options.debug && score>best){record=true;best=score;save(bestKey,best)}
       $('points').firstElementChild.textContent=score;
       $('best').textContent=best;
       if(!eggs.length)nextWarning=now+380;
     }
     if(now>=nextWarning&&eggs.length<stage()[3])nextEgg(Math.max(nextWarning,now-50));
   }else if(phase==='fall'&&elapsed>=310){
-    setPhase('broken',now);play('crack');
+    setPhase('broken',now);
+    play(survival?'life':'crack');
+    showLives();
+  }else if(phase==='broken'&&survival&&lives>0){
+    if(now-missTime<2000)return;
+    // Cleared warnings keep their laid slots. Never reroll a discarded bonus.
+    missed=null;
+    setPhase('running',now);
+    showLives();
+    nextEgg(now);
   }else if(phase==='broken'&&elapsed>=750){
     const summary=`
-      <div class="totals">Score ${score} · Best ${best}</div>
+      <div class="totals">${modeName} · Score ${score} · Best ${best}</div>
       <div class="counts"><span>Regular eggs</span><b>${catches-goldCaught}</b>
       <span>Golden eggs</span><b>${goldCaught}</b></div>
       ${record?'<small>Wah! New record!</small>':''}`;
     const title=!target?'Anda toot gaya!':score>target?'Challenge won!':score===target?'It’s a tie!':'Beat '+target+' to win';
     dialog('result',title,summary,'Play Again',start,'Home',home);
-    $('shareScore').onclick=()=>openScorecard({score,regular:catches-goldCaught,golden:goldCaught});
+    $('shareScore').onclick=()=>openScorecard({mode:modeName,score,regular:catches-goldCaught,golden:goldCaught});
     if(record)play('record');
   }
 }
@@ -331,8 +376,10 @@ function draw(now){
   const fy=by+(upper?434:130)*scale;
   ctx.save();
   if(flip){ctx.translate(W,0);ctx.scale(-1,1)}
-  oval(bx-150*scale,fy,164*scale,17*scale,'#64340b55');
-  ctx.drawImage(sprites,upper?0:512,0,512,558,bx-(upper?370:376)*scale,fy-539*scale,512*scale,558*scale);
+  if(!(survival&&phase==='broken')){
+    oval(bx-150*scale,fy,164*scale,17*scale,'#64340b55');
+    ctx.drawImage(sprites,upper?0:512,0,512,558,bx-(upper?370:376)*scale,fy-539*scale,512*scale,558*scale);
+  }
   ctx.restore();
   if(waiting){
     const left=waiting.lane%2===0;
@@ -389,6 +436,14 @@ function frame(timestamp){
   requestAnimationFrame(frame);
 }
 const directPlay=location.hash==='#play';
+if(survival){
+  game.classList.add('survival');
+  const reaction=new Image();
+  reaction.alt='';
+  reaction.fetchPriority='low';
+  document.querySelector('.sad').append(reaction);
+  reaction.src='assets/images/landscape.webp';
+}
 
 // The farm's Play Now link bypasses the standalone title screen.
 if(directPlay){

@@ -10,7 +10,7 @@ output = root / 'exports/Anda-Pakdo.html'
 
 
 def embed(path):
-    kind = 'image/webp' if path.suffix == '.webp' else 'audio/mpeg'
+    kind = 'image/webp' if path.suffix == '.webp' else 'audio/wav' if path.suffix == '.wav' else 'audio/mpeg'
     return f'data:{kind};base64,' + b64encode(path.read_bytes()).decode()
 
 
@@ -41,7 +41,7 @@ css = re.sub(r'\.\./assets/images/[a-z]+\.webp', lambda m: embed(game / 'css' / 
 js = (game / 'js/game.js').read_text()
 js = re.sub(r'assets/(images|sprites)/[a-z]+\.webp', lambda m: embed(game / m[0]), js)
 sounds = {path.stem: embed(path) for base in (root, game)
-          for path in sorted((base / 'assets/sounds').glob('*.mp3'))}
+          for path in sorted((base / 'assets/sounds').glob('*')) if path.suffix in ('.mp3', '.wav')}
 start = js.index('const soundURLs=')
 end = js.index('const effects=', start)
 js = js[:start] + 'const soundURLs=' + json.dumps(sounds) + ';\n' + js[end:]
